@@ -1,10 +1,10 @@
 import redis
 import json
-import os
 import logging
 from typing import Any, Optional
 from functools import wraps
 import hashlib
+from ..core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -21,14 +21,10 @@ class CacheService:
     
     def _initialize_redis(self):
         try:
-            redis_host = os.getenv("REDIS_HOST", "localhost")
-            redis_port = int(os.getenv("REDIS_PORT", 6379))
-            redis_db = int(os.getenv("REDIS_DB", 0))
-            
             self._redis_client = redis.Redis(
-                host=redis_host,
-                port=redis_port,
-                db=redis_db,
+                host=settings.REDIS_HOST,
+                port=settings.REDIS_PORT,
+                db=settings.REDIS_DB,
                 decode_responses=True,
                 socket_connect_timeout=5,
                 socket_timeout=5

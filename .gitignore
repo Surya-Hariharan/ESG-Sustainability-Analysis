@@ -3,8 +3,9 @@
 # ========================================
 .env
 .env.*
-!.env.example
-!.env.template
+.envrc
+!/.env.template
+!/frontend/.env.template
 
 # ========================================
 # Python
@@ -43,8 +44,6 @@ frontend/build/
 frontend/.vite/
 frontend/.cache/
 frontend/coverage/
-frontend/.env
-frontend/.env.local
 frontend/.vercel
 frontend/bun.lockb
 
@@ -72,17 +71,29 @@ coverage/
 # ========================================
 # Model artifacts (keep metadata)
 models/*.joblib
-models/*.pkl
 !models/*.meta.json
 
-# Data files
-data/raw/*.csv
-data/raw/*.xlsx
-data/raw/*.json
-data/processed/*.csv
-!data/processed/esg_data_cleaned.csv
+# Local datasets and exports. Keep only documentation and processing metadata in data/.
+/data/*
+!/data/README.md
+!/data/processed/
+/data/processed/*
+!/data/processed/processing_metadata.txt
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.xlsm
+*.ods
 *.parquet
 *.feather
+*.arrow
+*.jsonl
+*.ndjson
+*.npy
+*.npz
+*.pkl
+*.pickle
 
 # MLflow
 mlruns/
@@ -100,8 +111,11 @@ mlartifacts/
 *.log
 logs/
 *.sqlite3
+*.sqlite
 *.db
+*.dump
 *.sql.bak
+*.sql.gz
 
 # ========================================
 # IDE / Editor
@@ -148,9 +162,7 @@ dmypy.json
 # ========================================
 # Reports & Generated Files
 # ========================================
-reports/predictions/
-reports/figures/
-reports/tables/
+/reports/
 
 # ========================================
 # Gemini AI Agent
