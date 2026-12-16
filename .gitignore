@@ -48,10 +48,6 @@ frontend/coverage/
 frontend/.vercel
 frontend/bun.lockb
 
-# Lock files (keep package.json, ignore locks)
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
 
 # ========================================
 # Testing & Coverage
@@ -70,14 +66,12 @@ coverage/
 # ========================================
 # ML & Data
 # ========================================
-# Trained model artifacts stay local.
+# Trained model artifacts are rebuilt with `python -m ml.train`.
 /models/
 
 # Local datasets and exports. Keep only documentation in data/.
 /data/*
 !/data/README.md
-!/data/processed/
-/data/processed/*
 *.csv
 *.tsv
 *.xls
