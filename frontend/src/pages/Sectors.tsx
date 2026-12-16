@@ -4,6 +4,7 @@ import { Building2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import PageLayout from '@/components/PageLayout';
 import BlurText from '@/components/BlurText';
+import UtilityPeerComparison from '@/components/UtilityPeerComparison';
 import { api, type SectorAverage } from '@/services/api';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,8 @@ const Sectors = () => {
             Comprehensive ESG performance analysis across industry sectors
           </p>
         </motion.div>
+
+        <UtilityPeerComparison />
 
         {/* Loading State */}
         {loading && (

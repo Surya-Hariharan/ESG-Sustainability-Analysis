@@ -18,6 +18,7 @@ The default server origin is `http://127.0.0.1:8000`. The JSON OpenAPI schema is
 | `GET /api/analytics/companies/high-controversy` | `min_score` defaults to 50 and accepts 0–100. Returns rows scoring at or above the threshold, highest first. For the raw snapshot use, for example, `min_score=4`. |
 | `GET /api/analytics/companies/{symbol}` | Case-insensitive ticker lookup. Returns 404 for an unknown symbol. |
 | `GET /api/analytics/companies/search` | Designed for `q` (1–100 characters), optional `sector` and `limit` (default 20, range 1–100). Currently shadowed by `/{symbol}`, which handles the request as ticker `search`. |
+| `GET /api/analytics/utilities/peers` | Optional `year`. Returns the available years, source URLs, company filings links, attribution records, attributed emissions and the peer median. Defaults to the latest year in the local snapshot. Returns 404 for a year absent from the snapshot or 503 if the snapshot is unavailable. [Utilities pilot](Utility_Pilot.md) |
 
 Company ranking and search rows contain `symbol`, `name`, `sector`, and `total_esg_risk_score`. Sector rows contain `sector`, `avg_esg_score`, and `company_count`. Controversy rows contain `symbol`, `name`, `controversy_score`, and `controversy_level`. Details add `industry`, the environmental, social and governance risk scores, controversy fields, and `esg_risk_level`. Optional measurements in detail can be null. Ranking and controversy response schemas require some fields that can be null in PostgreSQL. A data import should validate the fields used in these views.
 

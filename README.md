@@ -9,6 +9,7 @@ The dataset is a single company snapshot. The models classify existing ESG risk 
 | Feature | Current behavior |
 | --- | --- |
 | Companies and sectors | PostgreSQL-backed rankings and sector means. The Companies page searches within its first 100 ranked results. |
+| Utility emissions pilot | The Sectors page compares EPA-reported facility emissions for 25 U.S. utilities after the local snapshot is built. [Sources and build instructions](docs/Utility_Pilot.md) |
 | Controversies | The dashboard uses a threshold of 50. The raw dataset's numeric scores range from 1 to 5, so this page returns no results when populated from the raw snapshot. |
 | Predictor | The web page averages three sliders locally. The separate PyTorch API has feature and label mapping defects and currently produces unreliable outputs. |
 | Chat and company analysis | Chat uses Groq with optional company context. Separate API routes provide NewsAPI lookups and combine news signals with a model or stored risk label. |

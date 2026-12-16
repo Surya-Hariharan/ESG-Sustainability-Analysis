@@ -26,6 +26,27 @@ export interface SectorAverage {
   company_count: number;
 }
 
+export interface UtilityPeerData {
+  year: number;
+  years: number[];
+  sources: Record<string, string>;
+  companies: Array<{
+    ticker: string;
+    name: string;
+    cik: string;
+    sec_filings_url: string;
+    attributed_emissions_tco2e: number | null;
+    peer_count: number;
+    peer_median_tco2e: number | null;
+    facilities: Array<{
+      facility_id: number;
+      name: string;
+      ownership_percent: number;
+      direct_emissions_tco2e: number;
+    }>;
+  }>;
+}
+
 export interface ControversyCompany {
   symbol: string;
   name: string;
@@ -123,6 +144,14 @@ class ApiService {
   async getSectorAverages(): Promise<SectorAverage[]> {
     const { data } = await this.client.get<SectorAverage[]>('/api/analytics/sectors/average', {
       signal: this.getAbortSignal('sectorAverages'),
+    });
+    return data;
+  }
+
+  async getUtilityPeers(year?: number, signal?: AbortSignal): Promise<UtilityPeerData> {
+    const { data } = await this.client.get<UtilityPeerData>('/api/analytics/utilities/peers', {
+      params: { year },
+      signal,
     });
     return data;
   }

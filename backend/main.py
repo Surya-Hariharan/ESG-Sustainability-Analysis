@@ -20,7 +20,7 @@ from backend.middleware.security import (
     XSSProtectionMiddleware,
     setup_rate_limiting
 )
-from backend.routers import analytics, predictions, agents
+from backend.routers import analytics, predictions, agents, utility_peers
 from backend.services.database import db_service
 from backend.services.cache import cache_service
 
@@ -81,6 +81,7 @@ app.add_middleware(CORSMiddleware, **cors_config)
 app.include_router(analytics.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")
 app.include_router(agents.router)
+app.include_router(utility_peers.router)
 
 
 @app.on_event("startup")
