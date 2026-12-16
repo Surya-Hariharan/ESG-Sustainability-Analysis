@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="ESG Sustainability Analysis: estimate ESG risk for unrated companies">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14163a"/><stop offset="1" stop-color="#0d0f22"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7">
+      <stop offset="0" stop-color="#7c6cf2" stop-opacity="0.45"/><stop offset="1" stop-color="#7c6cf2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9c3ff"/><stop offset="1" stop-color="#8b7cf6"/>
+    </linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#b8325a"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#c47f1a"/></linearGradient>
+    <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0b0"/><stop offset="1" stop-color="#25875d"/></linearGradient>
+    <style>
+      text { font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; }
+      .bar { transform-box: fill-box; transform-origin: bottom; animation: grow 1.1s cubic-bezier(.22,1,.36,1) both; }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+      @media (prefers-reduced-motion: reduce) { .bar, .pulse { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="24" fill="none" stroke="#3a3d72"/>
+
+  <g transform="translate(64,0)">
+    <rect x="0" y="52" width="292" height="30" rx="15" fill="#1d2048" stroke="#3a3d72"/>
+    <circle class="pulse" cx="18" cy="67" r="5" fill="#8b7cf6"/>
+    <text x="32" y="72" font-size="14" fill="#b9b6e3">S&amp;P 500 snapshot · cold-start ML</text>
+    <text x="0" y="148" font-size="52" font-weight="700" fill="#f1efff" letter-spacing="-1.5">ESG Sustainability</text>
+    <text x="0" y="214" font-size="52" font-weight="700" fill="url(#title)" letter-spacing="-1.5">Analysis</text>
+    <text x="0" y="254" font-size="18" fill="#a9a6d6">Estimate ESG risk for unrated companies from public profile data.</text>
+    <g font-size="14" font-weight="600">
+      <rect x="0" y="282" width="148" height="34" rx="10" fill="#7c6cf2"/><text x="16" y="304" fill="#ffffff">MAE 3.63 pts</text>
+      <rect x="160" y="282" width="198" height="34" rx="10" fill="#1d2048" stroke="#3a3d72"/><text x="176" y="304" fill="#d8d5ff">16% better than sector</text>
+      <rect x="370" y="282" width="186" height="34" rx="10" fill="#1d2048" stroke="#3a3d72"/><text x="386" y="304" fill="#d8d5ff">73 unrated scored</text>
+    </g>
+  </g>
+
+  <g>
+    <text x="760" y="64" font-size="13" fill="#8f8cc0" letter-spacing="1.5">MEAN ESG RISK BY SECTOR</text>
+    <line x1="752" y1="114.0" x2="1222" y2="114.0" stroke="#ff8fa3" stroke-opacity=".45" stroke-dasharray="4 5"/>
+    <text x="1222" y="108.0" font-size="11" fill="#ff8fa3" text-anchor="end">High risk &gt; 30</text>
+    <line x1="752" y1="176.0" x2="1222" y2="176.0" stroke="#ffd27a" stroke-opacity=".35" stroke-dasharray="4 5"/>
+    <text x="1222" y="170.0" font-size="11" fill="#ffd27a" text-anchor="end">Medium &gt; 20</text>
+    <rect class="bar" style="animation-delay:0.00s" x="760" y="99.7" width="30" height="200.3" rx="6" fill="url(#hot)"/>
+    <rect class="bar" style="animation-delay:0.07s" x="802" y="134.5" width="30" height="165.5" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.14s" x="844" y="134.5" width="30" height="165.5" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.21s" x="886" y="142.5" width="30" height="157.5" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.28s" x="928" y="151.2" width="30" height="148.8" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.35s" x="970" y="168.6" width="30" height="131.4" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.42s" x="1012" y="172.3" width="30" height="127.7" rx="6" fill="url(#mid)"/>
+    <rect class="bar" style="animation-delay:0.49s" x="1054" y="179.7" width="30" height="120.3" rx="6" fill="url(#cool)"/>
+    <rect class="bar" style="animation-delay:0.56s" x="1096" y="181.0" width="30" height="119.0" rx="6" fill="url(#cool)"/>
+    <rect class="bar" style="animation-delay:0.63s" x="1138" y="195.2" width="30" height="104.8" rx="6" fill="url(#cool)"/>
+    <rect class="bar" style="animation-delay:0.70s" x="1180" y="218.8" width="30" height="81.2" rx="6" fill="url(#cool)"/>
+    <line x1="752" y1="300" x2="1222" y2="300" stroke="#3a3d72"/>
+    <text x="760" y="326" font-size="12" fill="#8f8cc0">Energy</text>
+    <text x="1222" y="326" font-size="12" fill="#8f8cc0" text-anchor="end">Real Estate</text>
+  </g>
+</svg>
