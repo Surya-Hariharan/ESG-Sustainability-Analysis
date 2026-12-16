@@ -1,78 +1,59 @@
-# ESG Sustainability Analysis
+# ESG Risk Estimator
 
-The website introduces the project and its sources on the landing page and provides a separate risk assessment page. The API also exposes company analytics, utility emissions comparisons, and research endpoints. [API reference](docs/api-reference.md)
+This project estimates a company's **Total ESG Risk score** from public profile data alone: sector, industry, employee count and business description. A trained model fills the gaps for companies that have no third-party ESG rating. A dashboard shows the data insights, the model's honest error and a live estimator.
 
-The source dataset is a single company snapshot. A future-event forecast would require dated observations and a defined future outcome. [Training architecture review](docs/model-design.md)
+On the S&P 500 snapshot (503 companies, 73 unrated), the selected Ridge model's cross-validated MAE is **3.63 points**. That is **16% lower** than predicting the sector average (4.30), with R² 0.52 against 0.35. Full method and results: [docs/project.md](docs/project.md).
 
-## What you can use today
-
-| Feature | Current behavior |
-| --- | --- |
-| Home | Explains the project, company snapshot, utility emissions pilot, and enforcement research. |
-| Risk assessment | Rebuilds the provider's rating tier from the three component scores with a fixed rule (E+S+G, Low ≤ 20, Medium ≤ 30). It is not a learned model. |
-| Appearance | The site follows the device theme on first visit. The light/dark switch remembers the visitor’s choice. |
+```
+data/raw/dataset.csv ─► ml/train.py ─► models/ (model + model card + out-of-fold predictions)
+                          ▲ ml/data.py, ml/features.py (shared with the API)
+                          ▼
+              backend/ (FastAPI) ─► frontend/ (React: Insights · Companies · Model · Estimator)
+```
 
 ## Run locally
 
-Use Python 3.11, Node.js 20 or newer with npm, and local PostgreSQL with its command-line clients on PATH. Run the following from the project root in PowerShell.
-
-### 1. Prepare Python and local settings
+Requirements: Python 3.11 and Node.js 20+. Run from the repository root in PowerShell.
 
 ```powershell
-if (!(Test-Path .env)) { Copy-Item .env.template .env }
+# 1. Python environment
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
 
-Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in the root `.env` to match your local database. Set `GROQ_API_KEY` for chat and `NEWS_API_KEY` for news. Use blank values for providers you are leaving disabled. Redis is optional. The single `requirements.txt` includes the API, model, and notebook dependencies.
+# 2. Data: put the CSV at data/raw/dataset.csv (see data/README.md), then train (~1 minute)
+.\.venv\Scripts\python.exe -m ml.train
 
-### 2. Create the database and load authorized data
-
-These commands assume local PostgreSQL on port 5432 and a `postgres` role. Set `DB_NAME=esg_snapshot` in `.env` for this example. If the database already exists, skip `createdb`.
-
-```powershell
-createdb -h 127.0.0.1 -U postgres esg_snapshot
-psql -h 127.0.0.1 -U postgres -d esg_snapshot -v ON_ERROR_STOP=1 -f backend/sql/01_create_tables.sql
-```
-
-Place the authorized source at `data/raw/dataset.csv` and run the [raw dataset loading procedure](docs/data-and-operations.md#load-the-raw-snapshot). The schema starts empty.
-
-### 3. Start the API and dashboard
-
-```powershell
+# 3. API on http://127.0.0.1:8000 (docs at /api/docs)
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Start the dashboard in a second terminal from the project root.
+In a second terminal, start the dashboard on http://127.0.0.1:8080:
 
 ```powershell
-Set-Location frontend
+cd frontend
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
 
-Open the dashboard at [http://127.0.0.1:8080](http://127.0.0.1:8080). The API defaults to [http://127.0.0.1:8000](http://127.0.0.1:8000), with Swagger at [http://127.0.0.1:8000/api/docs](http://127.0.0.1:8000/api/docs) in development. If the API runs elsewhere, copy `frontend/.env.template` to `frontend/.env.local`, set `VITE_API_URL` to the server origin, and restart Vite.
+To point the dashboard at another API, set `VITE_API_URL` in `frontend/.env.local`. To allow other browser origins, set `CORS_ORIGINS` (see `.env.template`).
+
+## Test
 
 ```powershell
-Invoke-RestMethod 'http://127.0.0.1:8000/health'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/analytics/companies/top?limit=3'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/rating/rule'
+.\.venv\Scripts\python.exe -m pytest        # data cleaning, leakage guard, API contract, offline = online predictions
+npm --prefix frontend run build             # type-check and production build
 ```
 
-## Model research
+## Project layout
 
-The neural classifier has been retired: in the snapshot the provider's total score is exactly E+S+G and its tier is a threshold on that total, so the tier is a rule. The public-data pilot audits whether dated EPA enforcement outcomes can support a new model. [Training architecture review](docs/model-design.md)
-
-## Documentation
-
-| Document | Covers |
+| Path | Purpose |
 | --- | --- |
-| [Project assessment](docs/project-assessment.md) | Problem statement, users, success criteria, observed gaps, and prioritized improvements |
-| [Architecture](docs/architecture.md) | Application entry points, request and data flows, service boundaries, and persistence |
-| [Data and operations](docs/data-and-operations.md) | Data dictionary, dataset coverage, full snapshot import, configuration, testing, and troubleshooting |
-| [API reference](docs/api-reference.md) | Routes, inputs, rate limits, and response behavior |
-| [Training architecture review](docs/model-design.md) | Findings from the retired workflow and requirements for the next design |
+| `ml/data.py` | Load and clean the CSV; risk-tier thresholds |
+| `ml/features.py` | Model inputs, leakage exclusion list, preprocessing pipeline |
+| `ml/models.py` | Baselines and candidate models |
+| `ml/train.py` | Nested grouped cross-validation, model selection, artifacts |
+| `backend/` | FastAPI app that serves insights, companies, the model card and predictions |
+| `frontend/` | React + Tailwind dashboard |
+| `tests/` | pytest suite |
 
-The repository contains an [MIT license for the project code](LICENSE). Raw datasets, generated model files, and credentials stay local. [Local data layout](data/README.md)
-
-Surya Hariharan is the project author and lead developer. [GitHub profile](https://github.com/Surya-Hariharan)
+MIT licensed. Author: [Surya Hariharan](https://github.com/Surya-Hariharan).
