@@ -16,7 +16,7 @@ The historical snapshot contains 503 distinct tickers and 15 columns, with 11 na
 | ESG Risk Percentile | `esg_risk_percentile` | Source strings include values such as `23rd percentile`. Extract the ordinal number for the database. |
 | ESG Risk Level | `esg_risk_level` | Source category with five observed labels. Preserve the original label and nulls in analytics. |
 
-Database analytics uses the original measurements after field normalization. Notebook preprocessing builds a split manifest. The fitted scaling statistics are embedded in the checkpoint.
+Database analytics uses the original measurements after field normalization.
 
 ## Load the raw snapshot
 
@@ -94,8 +94,7 @@ These utilities are separate from dashboard startup. Run database utilities from
 | Utility | Purpose and requirements |
 | --- | --- |
 | `python -m scripts.database_loader --csv <file>` | Inserts a CSV whose headers and values already match the database schema. The raw-snapshot procedure above applies the necessary conversion. |
-| `python -m scripts.report_generator` | Reads PostgreSQL and writes summary CSVs and a sector chart under `reports/`. This script uses a controversy threshold of 4 on the historical scale. |
-| `python -m scripts.run_notebooks` | Runs exploration, split preparation, and model training in fresh kernels using the packages in `requirements.txt`. |
+| `python -m scripts.build_utility_pilot` | Builds the Sectors page’s utilities snapshot from EPA workbooks. [Utilities pilot](utility-pilot.md) |
 
 ## Checks and troubleshooting
 
@@ -108,7 +107,7 @@ These utilities are separate from dashboard startup. Run database utilities from
 | Chat fails or news is empty | Check key configuration and the actual provider response. The status endpoint only checks the Groq configuration. |
 | Frontend cannot load data | Check the browser's API URL, API reachability, and allowed origins and hosts when running in production mode. |
 
-Run `python -m scripts.run_notebooks` to execute the notebook workflow and check the exported model against the serving loader. Inspect `reports/risk-evaluation.json` for cohort coverage, holdout metrics and environment versions. Run `npm ci` and `npm run build` from `frontend/` for TypeScript checks and a production build.
+With the model checkpoint removed, `GET /api/predict/model/info` reports `not_loaded` and prediction calls return HTTP 503. Run `npm ci` and `npm run build` from `frontend/` for TypeScript checks and a production build.
 
 ### Deployment boundary
 

@@ -15,7 +15,7 @@ export default function AboutPage() {
         </section>
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Risk assessment</h2>
-          <p className="text-muted-foreground">The classifier estimates the rating category in the historical ESG snapshot using complete, reported inputs. The research notebooks document the split, baselines, and held-out evaluation.</p>
+          <p className="text-muted-foreground">Risk estimates are unavailable until a new model has been trained and validated.</p>
         </section>
       </div>
     </PageContent>

@@ -21,7 +21,7 @@ flowchart LR
 | [api](../backend/api) | Routes and request/response models grouped by company analytics, utility comparisons, assistant, and risk predictions. |
 | [services](../backend/services) | Database queries, optional analytics cache, source snapshot comparison, external provider clients, and model loading. |
 | [sql](../backend/sql) | Database provisioning, seed, and offline SQL queries. |
-| [scripts](../scripts) and [notebooks](../notebooks) | Source ingestion, data exploration, offline model experiments, and reporting. |
+| [scripts](../scripts) | Database and EPA source ingestion for the dashboard. |
 
 The database pool opens on first use. Connection or schema failures return an HTTP 503 for company queries, while static API documentation and the local utilities endpoint remain available. PostgreSQL values use bound parameters. The ranking, detail, sector, and controversy API queries can cache results for 600 seconds.
 
@@ -29,6 +29,6 @@ Development and production use the configured CORS origins. Production adds trus
 
 ## Frontend
 
-The Sectors page keeps EPA facility comparisons alongside the separate sector averages. The Companies page searches the full database by ticker or name and opens details in place. Controversies exposes the score threshold. Risk Assessment submits five reported inputs to the classifier and displays the tier probabilities.
+The Sectors page keeps EPA facility comparisons alongside the separate sector averages. The Companies page searches the full database by ticker or name and opens details in place. Controversies exposes the score threshold. Risk Assessment retains the prediction API integration and reports unavailability while no checkpoint is installed.
 
 React Query manages API calls and loading, error, and empty states. A shared page shell provides navigation, a single main region, and source information. The API client uses the browser's Fetch API. When hosting the Vite build, configure the host to serve `index.html` for browser routes. Compile `VITE_API_URL` with the correct API origin.

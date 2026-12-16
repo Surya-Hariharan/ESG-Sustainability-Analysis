@@ -2,7 +2,7 @@
 
 This project brings a company ESG risk dataset into a web dashboard for exploratory screening. It ranks companies by reported risk, compares sector averages, and offers a separate news and chat workflow for qualitative context. The central question is **which companies or sectors deserve a closer look, and what evidence supports that decision?**
 
-The source dataset is a single company snapshot. The model estimates its recorded ESG risk categories from available component scores, controversy, and employee count. A future-event forecast would require dated observations and a future outcome. [Model design](docs/model-design.md)
+The source dataset is a single company snapshot. A future-event forecast would require dated observations and a defined future outcome. [Training architecture review](docs/model-design.md)
 
 ## What you can use today
 
@@ -11,7 +11,7 @@ The source dataset is a single company snapshot. The model estimates its recorde
 | Companies and sectors | PostgreSQL-backed rankings, sector means, and company details. Search scans the loaded snapshot by ticker or name. |
 | Utility emissions pilot | The Sectors page compares EPA-reported facility emissions for 25 U.S. utilities after the local snapshot is built. [Sources and build instructions](docs/utility-pilot.md) |
 | Controversies | Choose a minimum recorded score. The dashboard starts at 4 on the historical snapshot's 1–5 scale. |
-| Risk assessment | The browser calls the trained classifier for a tier and class probabilities. Run the notebooks to generate the local checkpoint. |
+| Risk assessment | Predictions are unavailable until a new compatible checkpoint is trained and installed. |
 | Chat and company analysis | Chat uses optional Groq with recorded company context. Company analysis summarizes source ratings and available articles from NewsAPI. |
 
 ## Run locally
@@ -61,15 +61,9 @@ Invoke-RestMethod 'http://127.0.0.1:8000/api/analytics/companies/top?limit=3'
 Invoke-RestMethod 'http://127.0.0.1:8000/api/predict/model/info'
 ```
 
-## Run the notebooks
+## Model research
 
-After installing `requirements.txt` and placing the authorized raw CSV at `data/raw/dataset.csv`, run this command from the project root.
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.run_notebooks
-```
-
-The runner executes exploration, preprocessing, and evaluation in separate fresh kernels. It saves the executed copies and report under ignored `reports/`, and publishes the verified checkpoint to `models/risk_classifier.pt`. Restart the API to pick up a new checkpoint. You can also run the source notebooks numbered 01 through 03 in Jupyter. [Workflow and evaluation](docs/model-design.md)
+The previous training workflow has been retired. The public-data pilot audits whether dated EPA enforcement outcomes can support a new model. [Training architecture review](docs/model-design.md)
 
 ## Documentation
 
@@ -79,7 +73,7 @@ The runner executes exploration, preprocessing, and evaluation in separate fresh
 | [Architecture](docs/architecture.md) | Application entry points, request and data flows, service boundaries, and persistence |
 | [Data and operations](docs/data-and-operations.md) | Data dictionary, dataset coverage, full snapshot import, configuration, testing, and troubleshooting |
 | [API reference](docs/api-reference.md) | Routes, inputs, rate limits, and response behavior |
-| [Model design](docs/model-design.md) | Training notebooks, artifacts, checkpoint compatibility, and evaluation requirements |
+| [Training architecture review](docs/model-design.md) | Findings from the retired workflow and requirements for the next design |
 
 The repository contains an [MIT license for the project code](LICENSE). Raw datasets, generated model files, and credentials stay local. [Local data layout](data/README.md)
 

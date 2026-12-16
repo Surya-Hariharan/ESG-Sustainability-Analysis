@@ -24,7 +24,7 @@ The audiences and acceptance checks below are proposed project targets based on 
 - **Descriptive analytics is the strongest starting point.** The raw dataset contains 503 distinct tickers across 11 named sectors. Seventy-three rows have no total ESG risk score or label.
 - **Search and controversy filtering run through the API.** Search reaches beyond the initial ranking, and the controversy threshold is adjustable with a default of 4 in the dashboard.
 - **The utilities pilot provides traceable peer evidence.** Three reporting years can be compared by attributable EPA emissions, with facility records and SEC filing links. [Utilities pilot](utility-pilot.md)
-- **Model deployment remains experimental.** The browser serves the locally trained historical classifier. A tree based on component scores performed better on the held-out snapshot. These results do not establish predictive value for future events. [Model design](model-design.md)
+- **Model training is being redesigned.** The retired classifier studied historical rating reconstruction. The prediction API is available for integration once a new compatible model has been validated. [Training architecture review](model-design.md)
 - **Company analysis identifies stored observations.** Chat uses bounded history and optional company data. Further work can incorporate dated news claims and distinguish the provider-offline and no-results cases.
 - **Operations need a deployment baseline.** Readiness is limited to database connectivity. No production rollout or throughput measurement was verified. [Data and operations](data-and-operations.md)
 
