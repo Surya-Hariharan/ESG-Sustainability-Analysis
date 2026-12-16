@@ -1,17 +1,15 @@
-# FastAPI runtime and external services
-fastapi>=0.111
-uvicorn[standard]>=0.30
-pydantic>=2
-pydantic-settings>=2
-python-dotenv>=1
-httpx>=0.25
-slowapi>=0.1.9
-redis>=5
+# API
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.4
 
-# PostgreSQL and EPA source ingestion
-psycopg2-binary>=2.9.8
-numpy>=1.26
-pandas>=2
-openpyxl>=3.1.2
-pyxlsb>=1.0.10
+# Data and model (scikit-learn is pinned exactly: saved models must load with the same version)
+pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+joblib==1.6.0
 
+# Tests
+pytest==9.2.0
+httpx==0.29.0

@@ -1,11 +1,7 @@
 # Local data
 
-Place an authorized ESG ratings CSV at `data/raw/dataset.csv`. Create `data/raw/` if needed. The repository does not include the CSV, sample database records, or generated training data.
+Place the ESG ratings CSV (the S&P 500 ESG risk snapshot) at `data/raw/dataset.csv`. The file is not committed because it is not ours to redistribute.
 
-| Location | Purpose |
-| --- | --- |
-| `data/raw/dataset.csv` | Historical source snapshot. Notebooks read only the columns required for the audit or model. |
-| `data/raw/utilities-pilot/` | EPA source workbooks for the separate utilities pilot. |
-| `data/processed/utility_peers.json` | Generated emissions data used by the utilities API. |
+Expected columns: `Symbol, Name, Address, Sector, Industry, Full Time Employees, Description, Total ESG Risk score, Environment Risk Score, Governance Risk Score, Social Risk Score, Controversy Level, Controversy Score, ESG Risk Percentile, ESG Risk Level`.
 
-Local data, import reports, and executed notebooks and evaluation reports under `reports/` remain ignored. [Model workflow](../docs/model-design.md) · [Database import](../docs/data-and-operations.md#load-the-raw-snapshot) · [Utilities pilot](../docs/utility-pilot.md)
+`ml/data.py` cleans it: it renames columns to snake_case, parses `"3,157"` employee counts, coerces scores to numbers and fills the one missing sector with `Unknown`. Training writes its outputs to `models/`, which is also git-ignored.
