@@ -4,31 +4,146 @@
 
 @layer base {
   :root {
-    --background: 105 20% 97%;
-    --foreground: 156 30% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 156 30% 12%;
-    --primary: 155 58% 26%;
+    color-scheme: light;
+    --background: 40 38% 96%;
+    --foreground: 240 27% 16%;
+    --card: 45 40% 99%;
+    --card-foreground: 240 27% 16%;
+    --primary: 249 51% 39%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 145 20% 89%;
-    --secondary-foreground: 156 30% 12%;
-    --muted: 135 16% 92%;
-    --muted-foreground: 155 12% 34%;
-    --accent: 145 30% 89%;
-    --accent-foreground: 156 30% 12%;
-    --destructive: 0 72% 43%;
+    --secondary: 249 35% 91%;
+    --secondary-foreground: 249 42% 25%;
+    --muted: 245 27% 92%;
+    --muted-foreground: 242 14% 35%;
+    --accent: 249 50% 93%;
+    --accent-foreground: 249 42% 25%;
+    --destructive: 350 63% 39%;
     --destructive-foreground: 0 0% 100%;
-    --border: 145 15% 83%;
-    --input: 145 14% 70%;
-    --ring: 155 58% 26%;
-    --radius: 0.5rem;
+    --border: 246 19% 84%;
+    --input: 249 13% 54%;
+    --ring: 249 51% 39%;
+    --coverage-surface: #24204f;
+    --coverage-highlight: #443579;
+    --coverage-foreground: #faf4ff;
+    --coverage-edge: #55487b;
+    --dot-grid-base: #8274b8;
+    --dot-grid-active: #e1d2ff;
+    --radius: 0.625rem;
   }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --background: 233 32% 10%;
+    --foreground: 237 40% 95%;
+    --card: 234 28% 15%;
+    --card-foreground: 237 40% 95%;
+    --primary: 245 92% 81%;
+    --primary-foreground: 246 48% 17%;
+    --secondary: 242 29% 24%;
+    --secondary-foreground: 240 54% 93%;
+    --muted: 235 26% 20%;
+    --muted-foreground: 238 24% 74%;
+    --accent: 242 34% 27%;
+    --accent-foreground: 240 54% 93%;
+    --destructive: 351 91% 79%;
+    --destructive-foreground: 350 55% 17%;
+    --border: 236 21% 28%;
+    --input: 239 20% 53%;
+    --ring: 245 92% 81%;
+    --coverage-surface: #1c2249;
+    --coverage-highlight: #373d76;
+    --coverage-foreground: #f1efff;
+    --coverage-edge: #4d538c;
+    --dot-grid-base: #7182c7;
+    --dot-grid-active: #d4d9ff;
+  }
+
+  html { scroll-behavior: smooth; }
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'tnum';
+    text-rendering: optimizeLegibility;
   }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a, button, input, textarea { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 200ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+@layer components {
+  .ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, hsl(var(--primary) / 0.16), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 20%, hsl(var(--primary) / 0.08), transparent 60%);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+
+  .gradient-text {
+    background: linear-gradient(120deg, hsl(var(--primary)) 20%, hsl(var(--primary) / 0.55));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .surface {
+    @apply rounded-xl border border-border bg-card shadow-card;
+  }
+
+  .surface-hover {
+    @apply transition-all duration-300 ease-out;
+  }
+  .surface-hover:hover {
+    transform: translateY(-3px);
+    border-color: hsl(var(--primary) / 0.4);
+    @apply shadow-lift;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply size-1.5 rounded-full bg-primary;
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+  }
+
+  .fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .delay-1 { animation-delay: 0.08s; }
+  .delay-2 { animation-delay: 0.16s; }
+  .delay-3 { animation-delay: 0.24s; }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up { animation: none; }
+    .surface-hover:hover { transform: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  .coverage-panel {
+    color: var(--coverage-foreground);
+    border-color: var(--coverage-edge);
+    background: radial-gradient(ellipse at top right, var(--coverage-highlight), var(--coverage-surface) 75%);
+    box-shadow: 0 30px 60px -24px hsl(var(--primary) / 0.45), 0 0 0 1px hsl(0 0% 100% / 0.06) inset;
+  }
+
+  .coverage-panel [aria-label='Reporting years'] {
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
   }
 }

@@ -29,6 +29,6 @@ Development and production use the configured CORS origins. Production adds trus
 
 ## Frontend
 
-The Sectors page keeps EPA facility comparisons alongside the separate sector averages. The Companies page searches the full database by ticker or name and opens details in place. Controversies exposes the score threshold. Risk Assessment retains the prediction API integration and reports unavailability while no checkpoint is installed.
+The public site has two pages. Home introduces the research and its data sources, including utility emissions. Risk Assessment checks model availability and offers predictions when a compatible checkpoint is installed. The theme follows the visitor’s system preference on first visit and remembers later changes in the browser. Company analytics, utility comparisons, and research remain available through the [API](api-reference.md).
 
 React Query manages API calls and loading, error, and empty states. A shared page shell provides navigation, a single main region, and source information. The API client uses the browser's Fetch API. When hosting the Vite build, configure the host to serve `index.html` for browser routes. Compile `VITE_API_URL` with the correct API origin.

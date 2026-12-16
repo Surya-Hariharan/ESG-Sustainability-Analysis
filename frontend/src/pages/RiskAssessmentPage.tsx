@@ -1,4 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { AlertCircle, Info, Loader2, ShieldCheck } from 'lucide-react';
 import PageContent from '@/components/PageContent';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,15 +17,32 @@ const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFracti
 
 export default function RiskAssessmentPage() {
   const prediction = useMutation({ mutationFn: api.predictRisk });
+  const model = useQuery({
+    queryKey: ['prediction-model'],
+    queryFn: ({ signal }) => api.getPredictionStatus(signal),
+    staleTime: 0,
+  });
+  const available = model.data?.status === 'loaded';
   return (
     <PageContent
       title="ESG risk assessment"
-      description="Enter the company’s reported risk measures. The model estimates its historical rating tier."
+      description="Use reported company measures to estimate a historical ESG rating tier."
     >
+      {!available && (
+        <div className="flex max-w-2xl flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/60 p-4 text-sm">
+          <p role="status" className="flex items-center gap-2"><Info className="size-4 shrink-0" aria-hidden="true" />
+            {model.isFetching ? 'Checking model availability…' : model.isError
+              ? 'Could not check model availability.'
+              : 'Risk estimates are unavailable until a compatible model is installed.'}
+          </p>
+          {!model.isFetching && <Button type="button" variant="outline" size="sm" onClick={() => void model.refetch()}>Check again</Button>}
+        </div>
+      )}
       <form
-        className="max-w-xl space-y-5 rounded-lg border border-border bg-card p-5"
+        className="surface fade-up delay-1 max-w-2xl space-y-6 p-6 sm:p-8"
         onSubmit={(event) => {
           event.preventDefault();
+          if (!available || prediction.isPending) return;
           const form = new FormData(event.currentTarget);
           const inputs: RiskInputs = {
             environment_risk_score: Number(form.get('environment_risk_score')),
@@ -39,31 +57,39 @@ export default function RiskAssessmentPage() {
           if (prediction.data || prediction.error) prediction.reset();
         }}
       >
-        <fieldset disabled={prediction.isPending} className="grid gap-4 sm:grid-cols-2">
-          <legend className="mb-3 font-semibold">Reported inputs</legend>
+        <fieldset disabled={prediction.isPending} className="grid gap-5 sm:grid-cols-2">
+          <legend className="mb-4 text-lg font-semibold tracking-tight">Reported inputs</legend>
           {fields.map(({ name, label, min, max, step }) => (
-            <div className="space-y-1" key={name}>
-              <label htmlFor={name} className="block text-sm font-medium">{label}</label>
+            <div className="space-y-1.5" key={name}>
+              <label htmlFor={name} className="block text-sm font-medium text-foreground/90">{label}</label>
               <Input id={name} name={name} type="number" min={min} max={max} step={step} required />
             </div>
           ))}
         </fieldset>
-        <Button type="submit" disabled={prediction.isPending}>
-          {prediction.isPending ? 'Estimating…' : 'Estimate rating'}
+        <Button type="submit" disabled={!available || prediction.isPending}>
+          {prediction.isPending ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Estimating…</> : <><ShieldCheck className="size-4" aria-hidden="true" />Estimate rating</>}
         </Button>
-        {prediction.error && <p role="alert" className="text-sm text-destructive">{prediction.error.message}</p>}
+        {prediction.error && <p role="alert" className="flex items-start gap-2 text-sm text-destructive"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{prediction.error.message}</p>}
         {prediction.data && (
-          <section className="space-y-3 border-t border-border pt-4" aria-live="polite" aria-label="Estimated rating">
-            <p className="text-lg">Estimated tier <strong>{prediction.data.risk_level}</strong></p>
-            <dl className="grid grid-cols-3 gap-3 text-sm">
+          <section className="space-y-4 border-t border-border pt-6" aria-live="polite" aria-label="Estimated rating">
+            <p className="fade-up text-lg">Estimated tier <strong className="gradient-text text-2xl tracking-tight">{prediction.data.risk_level}</strong></p>
+            <dl className="space-y-3 text-sm">
               {tiers.map((tier) => (
                 <div key={tier}>
-                  <dt className="text-muted-foreground">{tier}</dt>
-                  <dd>{percent.format(prediction.data.probabilities[tier])}</dd>
+                  <div className="mb-1 flex justify-between">
+                    <dt className="text-muted-foreground">{tier}</dt>
+                    <dd className="font-medium">{percent.format(prediction.data.probabilities[tier])}</dd>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    <div
+                      className={tier === prediction.data.risk_level ? 'h-full rounded-full bg-primary transition-all duration-700' : 'h-full rounded-full bg-primary/35 transition-all duration-700'}
+                      style={{ width: `${Math.max(0, Math.min(1, prediction.data.probabilities[tier])) * 100}%` }}
+                    />
+                  </div>
                 </div>
               ))}
             </dl>
-            <p className="text-sm text-muted-foreground">These are model probabilities for the three rating tiers. They do not measure future ESG events.</p>
+            <p className="text-xs text-muted-foreground">These are model probabilities for the three rating tiers. They do not measure future ESG events.</p>
           </section>
         )}
       </form>

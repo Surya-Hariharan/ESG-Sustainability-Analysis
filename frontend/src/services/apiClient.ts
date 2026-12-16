@@ -126,6 +126,9 @@ export const api = {
       body: JSON.stringify(inputs),
     }),
 
+  getPredictionStatus: (signal?: AbortSignal) =>
+    request<{ status: 'loaded' | 'not_loaded' | 'incompatible' }>('/api/predict/model/info', { signal }),
+
   sendChatMessage: (message: string, company: string | undefined, history: ChatMessage[]) =>
     request<{ success: boolean; response: string }>('/api/agents/chat', {
       method: 'POST',

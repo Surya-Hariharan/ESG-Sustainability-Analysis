@@ -1,6 +1,6 @@
 # ESG Sustainability Analysis
 
-This project brings a company ESG risk dataset into a web dashboard for exploratory screening. It ranks companies by reported risk, compares sector averages, and offers a separate news and chat workflow for qualitative context. The central question is **which companies or sectors deserve a closer look, and what evidence supports that decision?**
+The website introduces the project and its sources on the landing page and provides a separate risk assessment page. The API also exposes company analytics, utility emissions comparisons, and research endpoints. [API reference](docs/api-reference.md)
 
 The source dataset is a single company snapshot. A future-event forecast would require dated observations and a defined future outcome. [Training architecture review](docs/model-design.md)
 
@@ -8,11 +8,9 @@ The source dataset is a single company snapshot. A future-event forecast would r
 
 | Feature | Current behavior |
 | --- | --- |
-| Companies and sectors | PostgreSQL-backed rankings, sector means, and company details. Search scans the loaded snapshot by ticker or name. |
-| Utility emissions pilot | The Sectors page compares EPA-reported facility emissions for 25 U.S. utilities after the local snapshot is built. [Sources and build instructions](docs/utility-pilot.md) |
-| Controversies | Choose a minimum recorded score. The dashboard starts at 4 on the historical snapshot's 1–5 scale. |
+| Home | Explains the project, company snapshot, utility emissions pilot, and enforcement research. |
 | Risk assessment | Predictions are unavailable until a new compatible checkpoint is trained and installed. |
-| Chat and company analysis | Chat uses optional Groq with recorded company context. Company analysis summarizes source ratings and available articles from NewsAPI. |
+| Appearance | The site follows the device theme on first visit. The light/dark switch remembers the visitor’s choice. |
 
 ## Run locally
 

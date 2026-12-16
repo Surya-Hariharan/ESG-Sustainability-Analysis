@@ -72,7 +72,7 @@ SELECT COUNT(*) AS companies,
 FROM esg_companies;
 ```
 
-Expected counts are `503`, `11`, `430`, `403`, and `13`. The Controversies page starts at 4 and lets you change the cutoff. The same comparison is available at `/api/analytics/companies/high-controversy?min_score=4`.
+Expected counts are `503`, `11`, `430`, `403`, and `13`. Filter with `/api/analytics/companies/high-controversy?min_score=4`.
 
 ## Configuration
 
@@ -94,7 +94,7 @@ These utilities are separate from dashboard startup. Run database utilities from
 | Utility | Purpose and requirements |
 | --- | --- |
 | `python -m scripts.database_loader --csv <file>` | Inserts a CSV whose headers and values already match the database schema. The raw-snapshot procedure above applies the necessary conversion. |
-| `python -m scripts.build_utility_pilot` | Builds the Sectors page’s utilities snapshot from EPA workbooks. [Utilities pilot](utility-pilot.md) |
+| `python -m scripts.build_utility_pilot` | Builds the utilities API snapshot from EPA workbooks. [Utilities pilot](utility-pilot.md) |
 
 ## Checks and troubleshooting
 

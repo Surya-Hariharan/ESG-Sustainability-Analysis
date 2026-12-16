@@ -8,12 +8,15 @@ interface PageContentProps {
 
 export default function PageContent({ title, description, children }: PageContentProps) {
   return (
-    <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-        {description && <p className="max-w-3xl text-muted-foreground">{description}</p>}
+    <div className="relative isolate">
+    <div className="ambient" aria-hidden="true" />
+    <div className="mx-auto max-w-screen-xl space-y-10 px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <header className="fade-up space-y-3">
+        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        {description && <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">{description}</p>}
       </header>
       {children}
+    </div>
     </div>
   );
 }
