@@ -1,23 +1,22 @@
-# Preprocessing and training architecture review
+# Rating rule and modeling review
 
-The retired workflow could reproduce ratings for companies with complete inputs in the historical snapshot. In the local validation, all 73 companies without a recorded rating lacked required inputs. The workflow could therefore serve zero of the unrated companies in this dataset. The next design needs to decide whether to reconstruct a provider rating, estimate risk using independent observations, or forecast a dated event.
+## Decision: the rating tier is a rule, not a model
 
-## What passed validation
+Checked against the 430 companies with a rating in the snapshot:
 
-- Preprocessing checked ticker uniqueness, feature ranges, and observed labels before splitting. It did not assign labels to unrated companies. The provider's total score and percentile were left out of the model inputs.
-- Regenerating the stratified split produced the same 240 training, 80 validation, and 80 holdout tickers, with no overlap. Candidate scalers were fit on training rows. Macro F1 on the validation split selected the configuration before final fitting on the development rows.
-- The saved checkpoint loaded through the application's inference code. Its predictions reproduced the recorded holdout macro F1. This verifies the serving path for that run.
+- The provider's total score equals Environment + Social + Governance within 0.1 rounding.
+- The provider's tier is a threshold on that total (Low up to 20, Medium up to 30, High above, with Negligible folded into Low and Severe into High).
+- The rule reproduces the provider's tier for every company except those whose total sits within rounding distance of 20 or 30. The API flags those with `near_boundary`.
 
-## What needs to change
+The earlier neural classifier was retired. Its earlier validation found the E+S+G sum was a stronger baseline, and it could not score the 73 unrated companies because they have no component scores. `backend/services/rating_rule.py` implements the rule and `tests/test_rating_rule.py` checks it against the snapshot.
 
-| Finding | Requirement for the new design |
-| --- | --- |
-| Complete-case filtering left 400 of 503 companies eligible. The API's required inputs are unavailable for the unrated group. | Measure feature coverage on the intended scoring population before choosing an input contract. Use independent, reliably available measurements and define when the model should abstain. |
-| The sum of the provider's E, S, and G components was a stronger baseline than the exported classifier. The features may largely reconstruct the same provider's rating rules. | For rating reconstruction, compare with the simplest component-based rule. For forward-looking screening, define an independently observed, dated outcome and use only information available before the prediction date. |
-| A random holdout from one snapshot provides an internal check. It contained just 10 High examples, and there was no probability calibration study. | Use a separate dated evaluation cohort and report per-class support, precision and recall, uncertainty, and calibration. For longitudinal data, split chronologically and explicitly handle recurring companies and parent groups. |
-| Notebook preprocessing and API validation maintained separate feature ranges, and the loader looked for logistic-regression-specific metadata. | Version the feature schema and checkpoint format. Use the same validation and transformations in training and serving, and verify both labels and probabilities before publishing. |
+## Preprocessing
 
-The API still supports the existing checkpoint contract at `models/risk_classifier.pt`. Prediction requests return HTTP 503 until a compatible checkpoint is installed. Restart the API after installing one so the process reloads it. [API reference](api-reference.md#predictions)
+`python -m scripts.import_ratings` validates the raw CSV and reports accepted, rejected, and missing records before anything reaches the database. See [data and operations](data-and-operations.md#load-the-raw-snapshot).
+
+## Forward-looking modeling
+
+The sections above cover rating reconstruction only. A forward-looking model needs an independent, dated outcome. Training is blocked until one has observed positive cases.
 
 ## Independent outcome feasibility check
 

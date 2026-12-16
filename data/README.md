@@ -8,4 +8,4 @@ Place an authorized ESG ratings CSV at `data/raw/dataset.csv`. Create `data/raw/
 | `data/raw/utilities-pilot/` | EPA source workbooks for the separate utilities pilot. |
 | `data/processed/utility_peers.json` | Generated emissions data used by the utilities API. |
 
-Local data, checkpoints under `models/`, and executed notebooks and evaluation reports under `reports/` remain ignored. [Model workflow](../docs/model-design.md) · [Database import](../docs/data-and-operations.md#load-the-raw-snapshot) · [Utilities pilot](../docs/utility-pilot.md)
+Local data, import reports, and executed notebooks and evaluation reports under `reports/` remain ignored. [Model workflow](../docs/model-design.md) · [Database import](../docs/data-and-operations.md#load-the-raw-snapshot) · [Utilities pilot](../docs/utility-pilot.md)

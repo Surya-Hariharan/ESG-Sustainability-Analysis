@@ -11,7 +11,7 @@ from psycopg2 import OperationalError
 from psycopg2.errors import UndefinedTable
 from psycopg2.pool import PoolError
 
-from .api import assistant, company_analytics, risk_predictions, utility_peers
+from .api import assistant, company_analytics, rating_estimates, utility_peers
 from .security import RequestSizeLimitMiddleware, SecurityHeadersMiddleware, configure_rate_limits, limiter
 from .services.cache import cache_service
 from .services.database import db_service
@@ -55,7 +55,7 @@ app.add_middleware(
 
 app.include_router(company_analytics.router)
 app.include_router(utility_peers.router)
-app.include_router(risk_predictions.router)
+app.include_router(rating_estimates.router)
 app.include_router(assistant.router)
 
 
@@ -88,5 +88,5 @@ def root():
         "docs_url": app.docs_url,
         "health_url": "/health",
         "analytics_prefix": "/api/analytics",
-        "predictions_prefix": "/api/predict",
+        "rating_prefix": "/api/rating",
     }

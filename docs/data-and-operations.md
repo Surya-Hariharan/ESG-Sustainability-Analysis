@@ -24,42 +24,14 @@ Create `data/raw/` if necessary and put your authorized source CSV at `data/raw/
 
 From the repository root, create a database such as `esg_snapshot` and apply [01_create_tables.sql](../backend/sql/01_create_tables.sql) as in the [quick start](../README.md#2-create-the-database-and-load-authorized-data). The schema can be reapplied to existing tables. The loader uses plain inserts, so running it twice against the same snapshot fails on duplicate tickers and rolls back its insert transaction.
 
-Set `DB_NAME=esg_snapshot` in the root `.env` and ensure the remaining database settings match the fresh database. The following PowerShell example loads that file into the shell's Python process and normalizes the raw CSV before passing it to the existing loader. Exported database environment variables take precedence over `.env`.
+Set `DB_NAME=esg_snapshot` in the root `.env`, then validate and load with the import script. Exported database environment variables take precedence over `.env`.
 
 ```powershell
-@'
-import os
-
-import pandas as pd
-from dotenv import load_dotenv
-
-from backend.database_utils import load_dataframe_to_db
-
-load_dotenv(".env")
-if os.environ.get("DB_NAME") != "esg_snapshot":
-    raise SystemExit("Set DB_NAME to the fresh esg_snapshot database before importing.")
-
-data = pd.read_csv("data/raw/dataset.csv", dtype="string")
-data.columns = data.columns.str.strip().str.lower().str.replace(" ", "_", regex=False)
-data["full_time_employees"] = pd.to_numeric(
-    data["full_time_employees"].str.replace(",", "", regex=False), errors="raise"
-).astype("Int64")
-data["esg_risk_percentile"] = pd.to_numeric(
-    data["esg_risk_percentile"].str.extract(r"^\s*(\d+)", expand=False),
-    errors="raise",
-)
-for column in (
-    "total_esg_risk_score",
-    "environment_risk_score",
-    "social_risk_score",
-    "governance_risk_score",
-    "controversy_score",
-):
-    data[column] = pd.to_numeric(data[column], errors="raise")
-
-print(f"Inserted {load_dataframe_to_db(data, 'esg_companies')} rows.")
-'@ | .\.venv\Scripts\python.exe -
+python -m scripts.import_ratings          # validate only; writes data/processed/import_report.json
+python -m scripts.import_ratings --load   # validate, then insert the accepted rows
 ```
+
+The script rejects rows with a missing symbol or name, a duplicate ticker, an unreadable number, or a score outside its range (0–100 for ratings, 0–5 for controversy). Missing values stay NULL and nothing is imputed. It warns when a total differs from E+S+G by more than 0.15 or a provider label disagrees with the rating rule. The report lists rows read, accepted and rejected, missing counts per column, and each rejected or warned row. `--load` refuses to run when any row was rejected unless `--allow-rejects` is passed.
 
 The historical snapshot should insert 503 companies. Verify coverage in the database.
 
@@ -103,12 +75,11 @@ These utilities are separate from dashboard startup. Run database utilities from
 | Company routes return 503 | Start PostgreSQL and check the database name, credentials, and schema. Run the API from the repository root so it reads `.env`. |
 | Health is green but analytics fail | Verify `esg_companies` exists and has the expected columns and records. Health only performs a connectivity query. |
 | No controversies after full import | Use a cutoff of 4 to verify the historical snapshot's high-score rows. |
-| Prediction status is incompatible | Export a weights-only checkpoint with the five API features, canonical class IDs, and embedded scaling statistics. [Model design](model-design.md) |
 | Chat fails or news is empty | Check key configuration and the actual provider response. The status endpoint only checks the Groq configuration. |
 | Frontend cannot load data | Check the browser's API URL, API reachability, and allowed origins and hosts when running in production mode. |
 
-With the model checkpoint removed, `GET /api/predict/model/info` reports `not_loaded` and prediction calls return HTTP 503. Run `npm ci` and `npm run build` from `frontend/` for TypeScript checks and a production build.
+Run `npm ci` and `npm run build` from `frontend/` for TypeScript checks and a production build.
 
 ### Deployment boundary
 
-The repository supplies a Vite build and a FastAPI application. It has no checked-in container build or deployment manifest. For deployment planning, track schema migrations separately from the seed, provision a least-privilege database role, configure HTTPS and allowed origins, and add authentication or gateway controls and quotas where needed. Separate readiness for schema, model artifacts, and optional dependencies from the basic connectivity check. The maintenance SQL contains examples and a procedure that deletes old prediction records despite its archive name. Review retention and verify any maintenance job in an isolated environment before enabling it.
+The repository supplies a Vite build and a FastAPI application. It has no checked-in container build or deployment manifest. For deployment planning, track schema migrations separately from the seed, provision a least-privilege database role, configure HTTPS and allowed origins, and add authentication or gateway controls and quotas where needed. Separate readiness for schema and optional dependencies from the basic connectivity check. The maintenance SQL contains examples and a procedure that deletes old prediction records despite its archive name. Review retention and verify any maintenance job in an isolated environment before enabling it.

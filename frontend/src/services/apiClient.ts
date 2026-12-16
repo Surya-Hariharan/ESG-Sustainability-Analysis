@@ -60,16 +60,14 @@ export interface RiskInputs {
   environment_risk_score: number;
   social_risk_score: number;
   governance_risk_score: number;
-  controversy_score: number;
-  full_time_employees: number;
 }
 
 export type RiskTier = 'Low' | 'Medium' | 'High';
 
-export interface RiskPrediction {
+export interface RatingEstimate {
+  total_score: number;
   risk_level: RiskTier;
-  confidence: number;
-  probabilities: Record<RiskTier, number>;
+  near_boundary: boolean;
 }
 
 export class ApiError extends Error {
@@ -119,15 +117,12 @@ export const api = {
   getControversies: (minimum: number, signal?: AbortSignal) =>
     request<ControversyCompany[]>(`/api/analytics/companies/high-controversy?min_score=${minimum}`, { signal }),
 
-  predictRisk: (inputs: RiskInputs) =>
-    request<RiskPrediction>('/api/predict', {
+  estimateRating: (inputs: RiskInputs) =>
+    request<RatingEstimate>('/api/rating/estimate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(inputs),
     }),
-
-  getPredictionStatus: (signal?: AbortSignal) =>
-    request<{ status: 'loaded' | 'not_loaded' | 'incompatible' }>('/api/predict/model/info', { signal }),
 
   sendChatMessage: (message: string, company: string | undefined, history: ChatMessage[]) =>
     request<{ success: boolean; response: string }>('/api/agents/chat', {

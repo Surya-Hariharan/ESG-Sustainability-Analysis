@@ -22,15 +22,14 @@ The local API runs at `http://127.0.0.1:8000`. In development, OpenAPI is at `/o
 
 Recorded scores and classifications can be null. Database availability errors return 503 with a generic message.
 
-## Predictions
+## Rating estimate
 
-| Method and path | Behavior |
+| Endpoint | Behavior |
 | --- | --- |
-| `POST /api/predict` | Scores one input. The trailing-slash path remains accepted. The rate limit is 20 requests per minute. |
-| `POST /api/predict/batch` | Accepts up to 1,000 entries under `items`. Returns `predictions` and `count`. The rate limit is 5 requests per minute. |
-| `GET /api/predict/model/info` | Reports `loaded`, `not_loaded`, or `incompatible`. For a loaded checkpoint, returns its feature contract, classes, and available training metadata. |
+| `POST /api/rating/estimate` | Takes `environment_risk_score`, `social_risk_score` and `governance_risk_score` (0–100). Returns `total_score` (their sum), `risk_level` (`Low` up to 20, `Medium` up to 30, `High` above) and `near_boundary`, true when the total is within 0.15 of a threshold because provider scores are rounded. The rate limit is 60 requests per minute. |
+| `GET /api/rating/rule` | Returns the formula, thresholds and boundary tolerance. |
 
-A request uses `environment_risk_score`, `social_risk_score`, and `governance_risk_score` (0–100), `controversy_score` (1–5), and `full_time_employees` (a non-negative integer up to 2,147,483,647). A valid model returns `risk_level`, `confidence`, and probabilities for the three canonical classes. A missing or incompatible artifact returns HTTP 503. [Checkpoint requirements](model-design.md)
+This is a deterministic rule, not a model. [Rule evidence](model-design.md)
 
 ## Research assistant
 

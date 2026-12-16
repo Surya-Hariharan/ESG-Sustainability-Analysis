@@ -9,7 +9,7 @@ The source dataset is a single company snapshot. A future-event forecast would r
 | Feature | Current behavior |
 | --- | --- |
 | Home | Explains the project, company snapshot, utility emissions pilot, and enforcement research. |
-| Risk assessment | Predictions are unavailable until a new compatible checkpoint is trained and installed. |
+| Risk assessment | Rebuilds the provider's rating tier from the three component scores with a fixed rule (E+S+G, Low ≤ 20, Medium ≤ 30). It is not a learned model. |
 | Appearance | The site follows the device theme on first visit. The light/dark switch remembers the visitor’s choice. |
 
 ## Run locally
@@ -56,12 +56,12 @@ Open the dashboard at [http://127.0.0.1:8080](http://127.0.0.1:8080). The API de
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8000/health'
 Invoke-RestMethod 'http://127.0.0.1:8000/api/analytics/companies/top?limit=3'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/predict/model/info'
+Invoke-RestMethod 'http://127.0.0.1:8000/api/rating/rule'
 ```
 
 ## Model research
 
-The previous training workflow has been retired. The public-data pilot audits whether dated EPA enforcement outcomes can support a new model. [Training architecture review](docs/model-design.md)
+The neural classifier has been retired: in the snapshot the provider's total score is exactly E+S+G and its tier is a threshold on that total, so the tier is a rule. The public-data pilot audits whether dated EPA enforcement outcomes can support a new model. [Training architecture review](docs/model-design.md)
 
 ## Documentation
 
