@@ -1,63 +1,40 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Layout from './components/Layout';
-import { Spinner } from './components/ui/spinner';
-import Chatbot from './components/Chatbot';
-import './App.css';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import AppShell from './components/AppShell';
+import ResearchAssistant from './components/ResearchAssistant';
 
-// Lazy load pages
-const Index = lazy(() => import('./pages/Index'));
-const Companies = lazy(() => import('./pages/Companies'));
-const Sectors = lazy(() => import('./pages/Sectors'));
-const Controversies = lazy(() => import('./pages/Controversies'));
-const Predictor = lazy(() => import('./pages/Predictor'));
-const About = lazy(() => import('./pages/About'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage'));
+const SectorsPage = lazy(() => import('./pages/SectorsPage'));
+const ControversiesPage = lazy(() => import('./pages/ControversiesPage'));
+const RiskDemoPage = lazy(() => import('./pages/RiskDemoPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-// Create a client
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-      staleTime: 5 * 60 * 1000, // 5 minutes
-    },
-  },
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false, staleTime: 60_000 } },
 });
 
-// Loading component
-const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="text-center">
-      <Spinner size="lg" />
-      <p className="mt-4 text-muted-foreground">Loading...</p>
-    </div>
-  </div>
-);
-
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Layout>
-          <Suspense fallback={<PageLoader />}>
+      <BrowserRouter>
+        <AppShell>
+          <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-12" role="status">Loading page…</p>}>
             <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/companies" element={<Companies />} />
-              <Route path="/sectors" element={<Sectors />} />
-              <Route path="/controversies" element={<Controversies />} />
-              <Route path="/predictor" element={<Predictor />} />
-              <Route path="/about" element={<About />} />
-              <Route path="*" element={<NotFound />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/companies" element={<CompaniesPage />} />
+              <Route path="/sectors" element={<SectorsPage />} />
+              <Route path="/controversies" element={<ControversiesPage />} />
+              <Route path="/predictor" element={<RiskDemoPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
-          <Chatbot />
-        </Layout>
-      </Router>
+        </AppShell>
+        <ResearchAssistant />
+      </BrowserRouter>
     </QueryClientProvider>
   );
 }
-
-export default App;
-

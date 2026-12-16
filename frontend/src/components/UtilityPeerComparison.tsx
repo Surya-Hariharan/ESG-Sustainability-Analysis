@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { api, type ApiError, type UtilityPeerData } from '@/services/api';
+import { api, type ApiError, type UtilityPeerData } from '@/services/apiClient';
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
 const formatEmissions = (value: number | null) => value === null ? 'Unavailable' : number.format(value);

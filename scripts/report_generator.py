@@ -4,12 +4,12 @@ This script pulls aggregated insights from the database and writes them into
 `reports/tables` and `reports/figures`.
 
 Usage:
-  python scripts/generate_reports.py
+  python -m scripts.report_generator
 """
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
-from backend.utils import fetch_query
+from backend.database_utils import fetch_query
 
 OUTPUT_TABLE_DIR = Path("reports/tables")
 OUTPUT_FIG_DIR = Path("reports/figures")

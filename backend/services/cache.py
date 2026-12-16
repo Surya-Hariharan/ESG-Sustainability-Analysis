@@ -1,115 +1,72 @@
-import redis
-import json
-import logging
-from typing import Any, Optional
+"""Optional Redis cache for company analytics."""
+
 from functools import wraps
 import hashlib
-from ..core.config import settings
+import json
+import logging
+
+import redis
+
+from ..settings import settings
 
 logger = logging.getLogger(__name__)
 
 
 class CacheService:
-    _instance = None
-    _redis_client = None
-    
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super(CacheService, cls).__new__(cls)
-            cls._instance._initialize_redis()
-        return cls._instance
-    
-    def _initialize_redis(self):
+    def __init__(self):
+        self.client = None
+
+    def connect(self) -> None:
+        client = redis.Redis(
+            host=settings.REDIS_HOST,
+            port=settings.REDIS_PORT,
+            db=settings.REDIS_DB,
+            decode_responses=True,
+            socket_connect_timeout=1,
+            socket_timeout=1,
+        )
         try:
-            self._redis_client = redis.Redis(
-                host=settings.REDIS_HOST,
-                port=settings.REDIS_PORT,
-                db=settings.REDIS_DB,
-                decode_responses=True,
-                socket_connect_timeout=5,
-                socket_timeout=5
-            )
-            
-            self._redis_client.ping()
-            logger.info("✅ Redis cache initialized")
-        except Exception as e:
-            logger.warning(f"⚠️  Redis not available: {e}. Caching disabled.")
-            self._redis_client = None
-    
+            client.ping()
+        except redis.exceptions.RedisError:
+            logger.info("Redis is unavailable. Analytics will query PostgreSQL directly.")
+            client.close()
+        else:
+            self.client = client
+
+    def close(self) -> None:
+        if self.client is not None:
+            self.client.close()
+            self.client = None
+
     def is_available(self) -> bool:
-        return self._redis_client is not None
-    
-    def get(self, key: str) -> Optional[Any]:
-        if not self.is_available():
-            return None
-        
-        try:
-            value = self._redis_client.get(key)
-            if value:
-                return json.loads(value)
-        except Exception as e:
-            logger.error(f"Cache get error: {e}")
-        return None
-    
-    def set(self, key: str, value: Any, ttl: int = 300):
-        if not self.is_available():
-            return
-        
-        try:
-            self._redis_client.setex(
-                key,
-                ttl,
-                json.dumps(value, default=str)
-            )
-        except Exception as e:
-            logger.error(f"Cache set error: {e}")
-    
-    def delete(self, key: str):
-        if not self.is_available():
-            return
-        
-        try:
-            self._redis_client.delete(key)
-        except Exception as e:
-            logger.error(f"Cache delete error: {e}")
-    
-    def clear_pattern(self, pattern: str):
-        if not self.is_available():
-            return
-        
-        try:
-            for key in self._redis_client.scan_iter(match=pattern):
-                self._redis_client.delete(key)
-        except Exception as e:
-            logger.error(f"Cache clear pattern error: {e}")
-    
-    @staticmethod
-    def generate_cache_key(prefix: str, *args, **kwargs) -> str:
-        key_data = f"{prefix}:{args}:{sorted(kwargs.items())}"
-        return hashlib.md5(key_data.encode()).hexdigest()
+        return self.client is not None
 
 
 cache_service = CacheService()
 
 
-def cache_response(ttl: int = 300, key_prefix: str = "api"):
+def cache_response(namespace: str, ttl: int = 600):
     def decorator(func):
         @wraps(func)
-        async def wrapper(*args, **kwargs):
-            if not cache_service.is_available():
-                return await func(*args, **kwargs)
-            
-            cache_key = cache_service.generate_cache_key(key_prefix, *args, **kwargs)
-            
-            cached_value = cache_service.get(cache_key)
-            if cached_value is not None:
-                logger.debug(f"Cache hit: {cache_key}")
-                return cached_value
-            
-            result = await func(*args, **kwargs)
-            cache_service.set(cache_key, result, ttl)
-            logger.debug(f"Cache miss: {cache_key}")
-            
+        def wrapper(*args, **kwargs):
+            client = cache_service.client
+            if client is None:
+                return func(*args, **kwargs)
+            digest = hashlib.sha256(repr((args, sorted(kwargs.items()))).encode()).hexdigest()
+            key = f"esg:v2:{namespace}:{digest}"
+            try:
+                cached = client.get(key)
+                if cached is not None:
+                    return json.loads(cached)
+            except (redis.exceptions.RedisError, ValueError):
+                logger.warning("Analytics cache read failed")
+            result = func(*args, **kwargs)
+            try:
+                client.setex(key, ttl, json.dumps(result))
+            except redis.exceptions.RedisError:
+                logger.warning("Analytics cache write failed")
             return result
+
         return wrapper
+
     return decorator

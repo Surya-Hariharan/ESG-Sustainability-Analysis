@@ -1,12 +1,12 @@
 """Script to load processed ESG dataset into PostgreSQL.
 
 Usage (PowerShell):
-  python scripts/load_db.py --csv data/processed/esg_data_cleaned.csv --table esg_companies
+  python -m scripts.database_loader --csv path/to/normalized.csv --table esg_companies
 """
 from pathlib import Path
 import argparse
 import pandas as pd
-from backend.utils import load_dataframe_to_db
+from backend.database_utils import load_dataframe_to_db
 
 
 def parse_args():

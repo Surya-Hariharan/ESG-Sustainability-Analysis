@@ -43,6 +43,7 @@ frontend/dist/
 frontend/build/
 frontend/.vite/
 frontend/.cache/
+*.tsbuildinfo
 frontend/coverage/
 frontend/.vercel
 frontend/bun.lockb

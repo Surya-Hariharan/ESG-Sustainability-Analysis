@@ -1,55 +1,51 @@
 import psycopg2
-from psycopg2 import sql, pool
+from psycopg2 import pool
 from psycopg2.extras import RealDictCursor
 from typing import List, Dict, Any, Optional
 from contextlib import contextmanager
 import logging
+from threading import Lock
 
-from ..core.config import settings
+from ..settings import settings
 
 logger = logging.getLogger(__name__)
 
 
 class DatabaseService:
-    _instance = None
-    _connection_pool = None
-    
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super(DatabaseService, cls).__new__(cls)
-            cls._instance._initialize_pool()
-        return cls._instance
-    
-    def _initialize_pool(self):
-        try:
-            self._connection_pool = pool.ThreadedConnectionPool(
-                minconn=2,
-                maxconn=20,
-                host=settings.DB_HOST,
-                port=settings.DB_PORT,
-                database=settings.DB_NAME,
-                user=settings.DB_USER,
-                password=settings.DB_PASSWORD,
-                cursor_factory=RealDictCursor,
-                connect_timeout=10
-            )
-            logger.info("Database connection pool initialized successfully")
-        except Exception as e:
-            logger.error(f"Failed to initialize database pool: {e}")
-            raise
+    def __init__(self):
+        self._connection_pool = None
+        self._pool_lock = Lock()
+
+    def _get_pool(self):
+        with self._pool_lock:
+            if self._connection_pool is None:
+                self._connection_pool = pool.ThreadedConnectionPool(
+                    minconn=1,
+                    maxconn=20,
+                    host=settings.DB_HOST,
+                    port=settings.DB_PORT,
+                    database=settings.DB_NAME,
+                    user=settings.DB_USER,
+                    password=settings.DB_PASSWORD,
+                    cursor_factory=RealDictCursor,
+                    connect_timeout=3,
+                    options="-c statement_timeout=5000",
+                )
+            return self._connection_pool
     
     @contextmanager
     def get_connection(self):
-        conn = self._connection_pool.getconn()
+        connection_pool = self._get_pool()
+        conn = connection_pool.getconn()
         try:
             yield conn
             conn.commit()
-        except Exception as e:
-            conn.rollback()
-            logger.error(f"Database error: {e}")
+        except Exception:
+            if not conn.closed:
+                conn.rollback()
             raise
         finally:
-            self._connection_pool.putconn(conn)
+            connection_pool.putconn(conn, close=bool(conn.closed))
     
     def execute_query(
         self,
@@ -70,11 +66,11 @@ class DatabaseService:
     
     def get_health_status(self) -> Dict[str, Any]:
         try:
-            result = self.execute_query("SELECT 1 as status", fetch_one=True)
+            self.execute_query("SELECT 1 as status", fetch_one=True)
             return {"status": "healthy", "database": "connected"}
-        except Exception as e:
-            logger.error(f"Health check failed: {e}")
-            return {"status": "unhealthy", "database": "disconnected", "error": str(e)}
+        except (psycopg2.Error, pool.PoolError):
+            logger.warning("Database health check failed")
+            return {"status": "unhealthy", "database": "disconnected"}
     
     def get_top_companies(self, limit: int = 10) -> List[Dict[str, Any]]:
         query = """
@@ -85,7 +81,7 @@ class DatabaseService:
                 total_esg_risk_score
             FROM esg_companies
             WHERE total_esg_risk_score IS NOT NULL
-            ORDER BY total_esg_risk_score ASC
+            ORDER BY total_esg_risk_score ASC, symbol
             LIMIT %s
         """
         return self.execute_query(query, (limit,))
@@ -113,7 +109,7 @@ class DatabaseService:
                 controversy_level
             FROM esg_companies
             WHERE controversy_score >= %s
-            ORDER BY controversy_score DESC
+            ORDER BY controversy_score DESC, symbol
         """
         return self.execute_query(query, (min_score,))
     
@@ -152,21 +148,23 @@ class DatabaseService:
             FROM esg_companies
             WHERE (name ILIKE %s OR symbol ILIKE %s)
         """
-        params = [f"%{query_text}%", f"%{query_text}%"]
+        literal = query_text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        params = [f"%{literal}%", f"%{literal}%"]
         
         if sector:
             query += " AND UPPER(sector) = UPPER(%s)"
             params.append(sector)
         
-        query += " ORDER BY total_esg_risk_score ASC LIMIT %s"
-        params.append(limit)
+        query += " ORDER BY UPPER(symbol) = UPPER(%s) DESC, total_esg_risk_score ASC NULLS LAST, symbol LIMIT %s"
+        params.extend((query_text, limit))
         
         return self.execute_query(query, tuple(params))
     
     def close_pool(self):
-        if self._connection_pool:
-            self._connection_pool.closeall()
-            logger.info("Database connection pool closed")
+        with self._pool_lock:
+            if self._connection_pool is not None:
+                self._connection_pool.closeall()
+                self._connection_pool = None
 
 
 db_service = DatabaseService()

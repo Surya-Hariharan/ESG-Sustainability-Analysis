@@ -1,7 +1,7 @@
 """CLI script to train the ESG risk classification pipeline and persist artifact + metadata.
 
 Usage (PowerShell):
-  python scripts/train_pipeline.py --input data/processed/cleaned_dataset.csv \
+  python -m scripts.model_trainer --input path/to/training-data.csv \
          --output models/esg_risk_model.joblib
 
 If no processed dataset exists, you can point --input to raw dataset after cleaning steps
@@ -18,7 +18,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import classification_report
 import joblib
 
-from backend.model import FEATURE_COLUMNS, save_metadata
+from backend.services.random_forest import FEATURE_COLUMNS, save_metadata
 
 # Mapping from possible raw/spaced column headers to canonical snake_case feature names
 RAW_TO_CANONICAL = {
