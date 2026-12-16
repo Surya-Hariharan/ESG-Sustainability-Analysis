@@ -9,6 +9,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) => cn(
   isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
 );
 
+export const links = [['/', 'Insights'], ['/companies', 'Companies'], ['/model', 'Model'], ['/predictor', 'Estimator']] as const;
+
 export default function SiteNavigation() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const isDark = theme === 'dark';
@@ -35,8 +37,7 @@ export default function SiteNavigation() {
         </NavLink>
         <div className="flex items-center gap-2 sm:gap-5">
           <nav aria-label="Main navigation" className="flex items-center gap-0.5">
-            <NavLink end to="/" className={linkClass}>Home</NavLink>
-            <NavLink to="/predictor" className={linkClass}>Risk assessment</NavLink>
+            {links.map(([to, label]) => <NavLink key={to} end to={to} className={linkClass}>{label}</NavLink>)}
           </nav>
           <button
             type="button"

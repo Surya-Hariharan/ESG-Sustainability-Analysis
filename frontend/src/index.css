@@ -22,13 +22,10 @@
     --border: 246 19% 84%;
     --input: 249 13% 54%;
     --ring: 249 51% 39%;
-    --coverage-surface: #24204f;
-    --coverage-highlight: #443579;
-    --coverage-foreground: #faf4ff;
-    --coverage-edge: #55487b;
-    --dot-grid-base: #8274b8;
-    --dot-grid-active: #e1d2ff;
     --radius: 0.625rem;
+    --tier-low: 152 55% 30%;
+    --tier-medium: 32 85% 36%;
+    --tier-high: 350 63% 42%;
   }
 
   :root[data-theme='dark'] {
@@ -50,12 +47,9 @@
     --border: 236 21% 28%;
     --input: 239 20% 53%;
     --ring: 245 92% 81%;
-    --coverage-surface: #1c2249;
-    --coverage-highlight: #373d76;
-    --coverage-foreground: #f1efff;
-    --coverage-edge: #4d538c;
-    --dot-grid-base: #7182c7;
-    --dot-grid-active: #d4d9ff;
+    --tier-low: 152 50% 62%;
+    --tier-medium: 38 90% 64%;
+    --tier-high: 351 91% 76%;
   }
 
   html { scroll-behavior: smooth; }
@@ -136,14 +130,4 @@
     html { scroll-behavior: auto; }
   }
 
-  .coverage-panel {
-    color: var(--coverage-foreground);
-    border-color: var(--coverage-edge);
-    background: radial-gradient(ellipse at top right, var(--coverage-highlight), var(--coverage-surface) 75%);
-    box-shadow: 0 30px 60px -24px hsl(var(--primary) / 0.45), 0 0 0 1px hsl(0 0% 100% / 0.06) inset;
-  }
-
-  .coverage-panel [aria-label='Reporting years'] {
-    border-color: color-mix(in srgb, currentColor 25%, transparent);
-  }
 }

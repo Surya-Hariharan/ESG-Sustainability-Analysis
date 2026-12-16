@@ -1,133 +1,101 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-export interface Company {
-  symbol: string;
-  name: string;
-  sector: string | null;
-  total_esg_risk_score: number | null;
-}
+export type Tier = 'Low' | 'Medium' | 'High';
 
-export interface CompanyDetail extends Company {
-  industry: string | null;
-  environment_risk_score: number | null;
-  social_risk_score: number | null;
-  governance_risk_score: number | null;
-  controversy_score: number | null;
-  controversy_level: string | null;
-  esg_risk_level: string | null;
-}
-
-export interface SectorAverage {
+export interface SectorStats {
   sector: string;
-  avg_esg_score: number;
-  company_count: number;
+  count: number;
+  unrated: number;
+  mean: number;
+  environment: number;
+  social: number;
+  governance: number;
 }
 
-export interface ControversyCompany {
+export interface Insights {
+  coverage: { companies: number; rated: number; unrated: number; sectors: number; industries: number };
+  average_score: number;
+  by_sector: SectorStats[];
+  tier_counts: Record<Tier, number>;
+  controversy_counts: Record<string, number>;
+  risk_by_controversy: Record<string, number>;
+  risk_by_size: Record<string, number>;
+  industries: Record<string, string[]>;
+}
+
+export interface CompanyRow {
   symbol: string;
   name: string;
-  controversy_score: number;
-  controversy_level: string | null;
+  sector: string;
+  industry: string;
+  rated: boolean;
+  actual: number | null;
+  actual_tier: Tier | null;
+  predicted: number;
+  predicted_tier: Tier;
+  residual: number | null;
 }
 
-export interface UtilityPeerData {
-  year: number;
-  years: number[];
-  sources: Record<string, string>;
-  companies: Array<{
-    ticker: string;
-    name: string;
-    cik: string;
-    sec_filings_url: string;
-    attributed_emissions_tco2e: number | null;
-    peer_count: number;
-    peer_median_tco2e: number | null;
-    facilities: Array<{
-      facility_id: number;
-      name: string;
-      ownership_percent: number;
-      direct_emissions_tco2e: number;
-    }>;
-  }>;
+interface Metric { mean: number; std: number }
+
+export interface ModelCard {
+  problem: string;
+  model: string;
+  hyperparameters: Record<string, number | string | null>;
+  beats_sector_baseline: boolean;
+  improvement_vs_sector_mean: number;
+  features: string[];
+  excluded_features: string[];
+  data: { companies: number; rated: number; unrated: number; target_mean: number; target_std: number };
+  validation: string;
+  candidates: Array<{ name: string; baseline: boolean; mae: Metric; rmse: Metric; r2: Metric }>;
+  tier_metrics: { labels: Tier[]; accuracy: number; macro_f1: number; high_recall: number; confusion_matrix: number[][] };
+  interval: { level: number; low: number; high: number; coverage: number };
+  error_by_sector: Array<{ sector: string; count: number; mae: number; sector_mean_mae: number }>;
+  feature_importance: Record<string, number>;
+  top_terms: Record<'higher_risk' | 'lower_risk', Array<{ term: string; weight: number }>>;
+  trained_at: string;
+  sklearn_version: string;
 }
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
+export interface PredictInput {
+  sector: string;
+  industry: string;
+  employees: number | null;
+  description: string;
 }
 
-export interface RiskInputs {
-  environment_risk_score: number;
-  social_risk_score: number;
-  governance_risk_score: number;
+export interface Prediction {
+  score: number;
+  low: number;
+  high: number;
+  tier: Tier;
+  sector_average: number | null;
 }
 
-export type RiskTier = 'Low' | 'Medium' | 'High';
-
-export interface RatingEstimate {
-  total_score: number;
-  risk_level: RiskTier;
-  near_boundary: boolean;
-}
-
-export class ApiError extends Error {
-  constructor(message: string, readonly status?: number) {
-    super(message);
-  }
-}
-
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(new URL(path, API_URL), options);
+    response = await fetch(`${API_URL}${path}`, init);
   } catch {
-    if (options?.signal?.aborted) {
-      throw options.signal.reason;
-    }
-    throw new ApiError('Unable to connect to the ESG API.');
+    throw new Error(`Cannot reach the API at ${API_URL}. Is the backend running?`);
   }
-
-  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const detail = typeof data?.detail === 'string' ? data.detail : undefined;
-    throw new ApiError(detail ?? (response.status === 429 ? 'Too many requests. Try again in a minute.' : `The API returned HTTP ${response.status}.`), response.status);
+    const body = await response.json().catch(() => null);
+    const detail = typeof body?.detail === 'string' ? body.detail : 'Please check your input.';
+    throw new Error(`Request failed (${response.status}). ${detail}`);
   }
-  if (data === null) {
-    throw new ApiError('The ESG API returned an unreadable response.', response.status);
-  }
-  return data as T;
+  return response.json() as Promise<T>;
 }
 
 export const api = {
-  getTopCompanies: (signal?: AbortSignal) =>
-    request<Company[]>('/api/analytics/companies/top?limit=100', { signal }),
-
-  getCompanyDetail: (symbol: string, signal?: AbortSignal) =>
-    request<CompanyDetail>(`/api/analytics/companies/${encodeURIComponent(symbol)}`, { signal }),
-
-  searchCompanies: (query: string, signal?: AbortSignal) =>
-    request<Company[]>(`/api/analytics/companies/search?${new URLSearchParams({ q: query, limit: '50' })}`, { signal }),
-
-  getSectorAverages: (signal?: AbortSignal) =>
-    request<SectorAverage[]>('/api/analytics/sectors/average', { signal }),
-
-  getUtilityPeers: (year?: number, signal?: AbortSignal) =>
-    request<UtilityPeerData>(year ? `/api/analytics/utilities/peers?year=${year}` : '/api/analytics/utilities/peers', { signal }),
-
-  getControversies: (minimum: number, signal?: AbortSignal) =>
-    request<ControversyCompany[]>(`/api/analytics/companies/high-controversy?min_score=${minimum}`, { signal }),
-
-  estimateRating: (inputs: RiskInputs) =>
-    request<RatingEstimate>('/api/rating/estimate', {
+  insights: () => request<Insights>('/api/insights'),
+  companies: () => request<CompanyRow[]>('/api/companies'),
+  model: () => request<ModelCard>('/api/model'),
+  predict: (input: PredictInput) =>
+    request<Prediction>('/api/predict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(inputs),
-    }),
-
-  sendChatMessage: (message: string, company: string | undefined, history: ChatMessage[]) =>
-    request<{ success: boolean; response: string }>('/api/agents/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, company, history }),
+      body: JSON.stringify(input),
     }),
 };

@@ -4,15 +4,10 @@ import SiteNavigation from './SiteNavigation';
 import SiteFooter from './SiteFooter';
 
 export default function AppShell({ children }: { children: ReactNode }) {
-  const { pathname, hash } = useLocation();
-
+  const { pathname } = useLocation();
   useEffect(() => {
-    if (hash === '#about') {
-      document.getElementById('about')?.scrollIntoView();
-    } else if (!hash) {
-      window.scrollTo(0, 0);
-    }
-  }, [pathname, hash]);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
