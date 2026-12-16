@@ -70,16 +70,14 @@ coverage/
 # ========================================
 # ML & Data
 # ========================================
-# Model artifacts (keep metadata)
-models/*.joblib
-!models/*.meta.json
+# Trained model artifacts stay local.
+/models/
 
-# Local datasets and exports. Keep only documentation and processing metadata in data/.
+# Local datasets and exports. Keep only documentation in data/.
 /data/*
 !/data/README.md
 !/data/processed/
 /data/processed/*
-!/data/processed/processing_metadata.txt
 *.csv
 *.tsv
 *.xls

@@ -29,6 +29,6 @@ Development and production use the configured CORS origins. Production adds trus
 
 ## Frontend
 
-The Sectors page keeps EPA facility comparisons alongside the separate sector averages. The Companies page searches the full database by ticker or name and opens details in place. Controversies exposes the score threshold. The risk demo illustrates a local calculation using three performance scores.
+The Sectors page keeps EPA facility comparisons alongside the separate sector averages. The Companies page searches the full database by ticker or name and opens details in place. Controversies exposes the score threshold. Risk Assessment submits five reported inputs to the classifier and displays the tier probabilities.
 
 React Query manages API calls and loading, error, and empty states. A shared page shell provides navigation, a single main region, and source information. The API client uses the browser's Fetch API. When hosting the Vite build, configure the host to serve `index.html` for browser routes. Compile `VITE_API_URL` with the correct API origin.

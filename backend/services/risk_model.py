@@ -8,7 +8,7 @@ from pickle import UnpicklingError
 import numpy as np
 
 logger = logging.getLogger(__name__)
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "esg_risk_model.pt"
+MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "risk_classifier.pt"
 FEATURES = (
     "environment_risk_score", "social_risk_score", "governance_risk_score",
     "controversy_score", "full_time_employees",
@@ -98,6 +98,9 @@ class RiskModel:
             "training_date": checkpoint.get("training_date", "Unknown"),
             "test_accuracy": checkpoint.get("test_accuracy"),
         }
+        report = checkpoint.get("training_report")
+        if report:
+            self.info["test_macro_f1"] = report["held_out_metrics"]["logistic_regression"]["macro_f1"]
 
     def predict(self, rows: list[dict]) -> list[dict]:
         import torch

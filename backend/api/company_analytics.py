@@ -51,7 +51,7 @@ def get_sector_averages():
 
 @router.get("/companies/high-controversy", response_model=list[ControversyCompany])
 @cache_response("high_controversy")
-def get_high_controversy_companies(min_score: float = Query(50, ge=0, le=100)):
+def get_high_controversy_companies(min_score: float = Query(4, ge=0, le=100)):
     return db_service.get_high_controversy_companies(min_score)
 
 

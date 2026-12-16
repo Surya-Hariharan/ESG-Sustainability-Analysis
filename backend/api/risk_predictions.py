@@ -11,7 +11,7 @@ class PredictionRequest(BaseModel):
     environment_risk_score: float = Field(ge=0, le=100)
     social_risk_score: float = Field(ge=0, le=100)
     governance_risk_score: float = Field(ge=0, le=100)
-    controversy_score: float = Field(ge=0, le=100)
+    controversy_score: float = Field(ge=1, le=5)
     full_time_employees: int = Field(ge=0, le=2_147_483_647)
 
 

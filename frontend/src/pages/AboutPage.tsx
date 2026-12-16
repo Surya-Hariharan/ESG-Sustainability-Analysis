@@ -14,8 +14,8 @@ export default function AboutPage() {
           <a className="text-primary underline underline-offset-4" href="https://www.epa.gov/ghgreporting/data-sets">EPA Greenhouse Gas Reporting Program</a>
         </section>
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">Risk scoring demo</h2>
-          <p className="text-muted-foreground">The interactive demo shows how a three-input average changes when you vary ESG performance scores. Experimental model availability is reported separately.</p>
+          <h2 className="text-xl font-semibold">Risk assessment</h2>
+          <p className="text-muted-foreground">The classifier estimates the rating category in the historical ESG snapshot using complete, reported inputs. The research notebooks document the split, baselines, and held-out evaluation.</p>
         </section>
       </div>
     </PageContent>

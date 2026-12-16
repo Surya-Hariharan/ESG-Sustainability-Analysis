@@ -158,7 +158,7 @@ ORDER BY
     END;
 
 -- Query 3.2: High-Risk Companies Requiring Attention
--- Purpose: List companies with elevated risk scores
+-- Purpose: List companies with high or severe recorded risk
 
 SELECT 
     name,
@@ -170,8 +170,8 @@ SELECT
     governance_risk_score,
     esg_risk_level
 FROM esg_companies
-WHERE total_esg_risk_score > 50  -- High risk threshold
-ORDER BY total_esg_risk_score DESC;
+WHERE esg_risk_level IN ('High', 'Severe')
+ORDER BY total_esg_risk_score DESC NULLS LAST;
 
 -- Query 3.3: Companies with Best Governance Scores
 -- Purpose: Identify governance leaders
@@ -203,7 +203,7 @@ SELECT
     total_esg_risk_score
 FROM esg_companies
 WHERE controversy_score IS NOT NULL
-  AND controversy_score >= 50  -- High controversy threshold
+  AND controversy_score >= 4  -- High controversy on the source's 1–5 scale
 ORDER BY controversy_score DESC;
 
 -- Query 4.2: Controversy Distribution by Level
@@ -225,10 +225,10 @@ ORDER BY avg_score DESC;
 SELECT 
     sector,
     COUNT(*) as total_companies,
-    COUNT(CASE WHEN controversy_score >= 50 THEN 1 END) as high_controversy,
+    COUNT(CASE WHEN controversy_score >= 4 THEN 1 END) as high_controversy,
     ROUND(AVG(controversy_score)::NUMERIC, 2) as avg_controversy,
     ROUND(
-        COUNT(CASE WHEN controversy_score >= 50 THEN 1 END) * 100.0 / 
+        COUNT(CASE WHEN controversy_score >= 4 THEN 1 END) * 100.0 /
         COUNT(*), 
         2
     ) as pct_high_controversy

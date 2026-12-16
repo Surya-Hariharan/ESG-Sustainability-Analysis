@@ -31,7 +31,7 @@ QUERIES = {
     "high_controversy": """
         SELECT symbol, name, controversy_score, controversy_level
         FROM esg_companies
-        WHERE controversy_score >= 50
+        WHERE controversy_score >= 4
         ORDER BY controversy_score DESC;""",
 }
 

@@ -1,133 +1,26 @@
-# ========================================
-# ESG Sustainability Analysis - Python Requirements
-# ========================================
-
-# ----------------------------------------
-# Core Data Science
-# ----------------------------------------
-pandas>=2.0.0
-numpy>=1.24.0
-scipy>=1.10.0
-
-# ----------------------------------------
-# Visualization
-# ----------------------------------------
-matplotlib>=3.7.0
-seaborn>=0.12.0
-plotly>=5.16.0
-
-# ----------------------------------------
-# Database
-# ----------------------------------------
-psycopg2-binary>=2.9.8
-SQLAlchemy>=2.0.20
-
-# ----------------------------------------
-# Web Framework & API
-# ----------------------------------------
-fastapi>=0.111.0
-uvicorn[standard]>=0.30.0
-pydantic>=2.0.0
-pydantic-settings>=2.0.0
-python-dotenv>=1.0.0
-
-# ----------------------------------------
-# HTTP Client
-# ----------------------------------------
-httpx>=0.25.0
-aiohttp>=3.9.0
-requests>=2.31.0
-
-# ----------------------------------------
-# Rate Limiting & Caching
-# ----------------------------------------
+# FastAPI runtime and external services
+fastapi>=0.111
+uvicorn[standard]>=0.30
+pydantic>=2
+pydantic-settings>=2
+python-dotenv>=1
+httpx>=0.25
 slowapi>=0.1.9
-redis>=5.0.0
+redis>=5
 
-# ----------------------------------------
-# Machine Learning
-# ----------------------------------------
-scikit-learn>=1.3.0
-imbalanced-learn>=0.11.0
-joblib>=1.3.0
-
-# ----------------------------------------
-# Deep Learning (Optional)
-# ----------------------------------------
-# torch>=2.1.0
-# torchvision>=0.16.0
-# tensorboard>=2.15.0
-
-# ----------------------------------------
-# LLM & AI Agents
-# ----------------------------------------
-groq>=0.4.0
-openai>=1.10.0
-langchain>=0.1.0
-langchain-openai>=0.0.5
-
-# ----------------------------------------
-# NLP & Transformers
-# ----------------------------------------
-transformers>=4.36.0
-sentencepiece>=0.1.99
-
-# ----------------------------------------
-# Web Scraping
-# ----------------------------------------
-beautifulsoup4>=4.12.0
-
-# ----------------------------------------
-# Hyperparameter Optimization
-# ----------------------------------------
-optuna>=3.4.0
-
-# ----------------------------------------
-# Jupyter (Development)
-# ----------------------------------------
-notebook>=7.0.0
-ipykernel>=6.25.0
-
-# ----------------------------------------
-# Dashboard
-# ----------------------------------------
-dash>=2.14.0
-dash-bootstrap-components>=1.5.0
-
-# ----------------------------------------
-# Excel Support
-# ----------------------------------------
+# PostgreSQL and EPA source ingestion
+psycopg2-binary>=2.9.8
+numpy>=1.26
+pandas>=2
 openpyxl>=3.1.2
 pyxlsb>=1.0.10
-xlrd>=2.0.1
 
-# ----------------------------------------
-# Testing
-# ----------------------------------------
-pytest>=7.4.0
-pytest-cov>=4.1.0
-pytest-asyncio>=0.21.0
-
-# ----------------------------------------
-# Code Quality
-# ----------------------------------------
-black>=23.7.0
-flake8>=6.1.0
-isort>=5.12.0
-mypy>=1.5.0
-
-# ----------------------------------------
-# Security
-# ----------------------------------------
-bandit>=1.7.5
-
-# ----------------------------------------
-# Experiment Tracking (Optional)
-# ----------------------------------------
-# mlflow>=2.8.0
-
-# ----------------------------------------
-# Monitoring (Optional)
-# ----------------------------------------
-# sentry-sdk[fastapi]>=1.32.0
-# prometheus-client>=0.18.0
+# Notebook execution, model training, and prediction
+scikit-learn>=1.3
+torch>=2.6
+matplotlib>=3.7
+notebook>=7
+nbclient>=0.10
+nbformat>=5.10
+ipykernel>=6.25
+jupyter-client>=8

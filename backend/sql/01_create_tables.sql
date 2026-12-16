@@ -6,12 +6,6 @@
 -- Created: 2026-01-29
 -- ==============================================================================
 
--- Drop existing tables if recreating
-DROP TABLE IF EXISTS agent_analysis_cache CASCADE;
-DROP TABLE IF EXISTS news_cache CASCADE;
-DROP TABLE IF EXISTS model_predictions CASCADE;
-DROP TABLE IF EXISTS esg_companies CASCADE;
-
 BEGIN;
 
 -- ==============================================================================

@@ -100,7 +100,7 @@ class DatabaseService:
         """
         return self.execute_query(query)
     
-    def get_high_controversy_companies(self, min_score: float = 50.0) -> List[Dict[str, Any]]:
+    def get_high_controversy_companies(self, min_score: float = 4.0) -> List[Dict[str, Any]]:
         query = """
             SELECT 
                 symbol,

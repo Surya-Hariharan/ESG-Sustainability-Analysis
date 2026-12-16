@@ -5,7 +5,7 @@ const navigation = [
   ['/companies', 'Companies'],
   ['/sectors', 'Sectors'],
   ['/controversies', 'Controversies'],
-  ['/predictor', 'Risk demo'],
+  ['/predictor', 'Risk assessment'],
   ['/about', 'About'],
 ];
 

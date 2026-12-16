@@ -8,7 +8,7 @@ const HomePage = lazy(() => import('./pages/HomePage'));
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'));
 const SectorsPage = lazy(() => import('./pages/SectorsPage'));
 const ControversiesPage = lazy(() => import('./pages/ControversiesPage'));
-const RiskDemoPage = lazy(() => import('./pages/RiskDemoPage'));
+const RiskAssessmentPage = lazy(() => import('./pages/RiskAssessmentPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -27,7 +27,7 @@ export default function App() {
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/sectors" element={<SectorsPage />} />
               <Route path="/controversies" element={<ControversiesPage />} />
-              <Route path="/predictor" element={<RiskDemoPage />} />
+              <Route path="/predictor" element={<RiskAssessmentPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

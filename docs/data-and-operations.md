@@ -16,13 +16,13 @@ The historical snapshot contains 503 distinct tickers and 15 columns, with 11 na
 | ESG Risk Percentile | `esg_risk_percentile` | Source strings include values such as `23rd percentile`. Extract the ordinal number for the database. |
 | ESG Risk Level | `esg_risk_level` | Source category with five observed labels. Preserve the original label and nulls in analytics. |
 
-The SQL demo seed is a separate set of 10 illustrative company rows with different values, including a controversy score above 50. The notebook's generated `data/processed/processed.csv` is a separate research artifact containing encoded, imputed and standardized values. Some of its columns have the same headings as the raw snapshot but no longer use the original scales.
+Database analytics uses the original measurements after field normalization. Notebook preprocessing builds a split manifest. The fitted scaling statistics are embedded in the checkpoint.
 
 ## Load the raw snapshot
 
-Create `data/raw/` if necessary and put your authorized source CSV at `data/raw/dataset.csv`. For a fresh clone without that file, use the 10-row SQL demo seed. [Local data layout](../data/README.md)
+Create `data/raw/` if necessary and put your authorized source CSV at `data/raw/dataset.csv`. Company analytics remains empty until source data is imported. [Local data layout](../data/README.md)
 
-From the repository root, create a fresh database, for example `esg_snapshot`, and apply [01_create_tables.sql](../backend/sql/01_create_tables.sql) as in the [quick start](../README.md#2-create-and-seed-a-disposable-database). Skip the demo seed. The schema script drops the ESG tables if they already exist. The loader uses plain inserts, so running it twice against the same table fails on duplicate tickers and rolls back its insert transaction.
+From the repository root, create a database such as `esg_snapshot` and apply [01_create_tables.sql](../backend/sql/01_create_tables.sql) as in the [quick start](../README.md#2-create-the-database-and-load-authorized-data). The schema can be reapplied to existing tables. The loader uses plain inserts, so running it twice against the same snapshot fails on duplicate tickers and rolls back its insert transaction.
 
 Set `DB_NAME=esg_snapshot` in the root `.env` and ensure the remaining database settings match the fresh database. The following PowerShell example loads that file into the shell's Python process and normalizes the raw CSV before passing it to the existing loader. Exported database environment variables take precedence over `.env`.
 
@@ -94,14 +94,8 @@ These utilities are separate from dashboard startup. Run database utilities from
 | Utility | Purpose and requirements |
 | --- | --- |
 | `python -m scripts.database_loader --csv <file>` | Inserts a CSV whose headers and values already match the database schema. The raw-snapshot procedure above applies the necessary conversion. |
-| `python -m scripts.report_generator` | Reads PostgreSQL and writes summary CSVs and a sector chart under `reports/`. This script also uses a controversy threshold of 50. |
-| `scripts/data_preprocessor.py` | Exposes a reusable DataFrame preprocessor for offline workflows. Notebook 02 implements a separate preprocessing workflow. |
-| `python -m scripts.model_trainer --input <file> --output <model.joblib>` | Trains the offline Random Forest. Use a deliberate output path to identify the experiment. |
-| `scripts/model_predictor.py`, `scripts/model_validator.py` | Score or validate scikit-learn artifacts offline. Explicitly select the artifact and use the input schema expected by each script. |
-| `scripts/hyperparameter_optimizer.py`, `scripts/experiment_tracker.py` | Optuna and MLflow experiment tooling. The optimizer imports the scikit-learn integration and the tracking module imports MLflow, which is optional in the requirements file. |
-| `scripts/ai_agent_pipeline.py` | Separate CrewAI workflow for analyzing a company from CSV. Requires CrewAI dependencies and a Groq key, with optional Serper search. The dashboard uses the backend agents router instead. |
-
-The notebooks are the source for the tracked PyTorch artifact. [Model design](model-design.md)
+| `python -m scripts.report_generator` | Reads PostgreSQL and writes summary CSVs and a sector chart under `reports/`. This script uses a controversy threshold of 4 on the historical scale. |
+| `python -m scripts.run_notebooks` | Runs exploration, split preparation, and model training in fresh kernels using the packages in `requirements.txt`. |
 
 ## Checks and troubleshooting
 
@@ -114,21 +108,7 @@ The notebooks are the source for the tracked PyTorch artifact. [Model design](mo
 | Chat fails or news is empty | Check key configuration and the actual provider response. The status endpoint only checks the Groq configuration. |
 | Frontend cannot load data | Check the browser's API URL, API reachability, and allowed origins and hosts when running in production mode. |
 
-Run the Python suite with `.\.venv\Scripts\python.exe -m pytest -q`. The API and company research tests use local fixtures. The model contract checks require PyTorch. A frontend build uses `npm ci` followed by `npm run build` from `frontend/`. The build includes the application and Vite config type checks.
-
-### Initial data and model review
-
-- Built the frontend from a temporary checkout with Node 26 and npm 11. The install reported 18 dependency advisories. Their reachability in the application was not evaluated.
-- Ran the Python suite with external providers disabled under Python 3.11. Two tests passed and one live-news test was skipped. The model-loading test can pass when the agent model is absent.
-- Applied the SQL schema and demo seed in an isolated PostgreSQL 18 instance. Exercised the API with the FastAPI test client against that database. Health, listings, averages, detail, controversies, prediction calls, and provider-disabled chat and analysis responded. The test exposed the search 404 and the identical prediction outputs.
-- Ran the documented raw import in a second database on the isolated instance. The five coverage counts matched the table query, the sector API returned 11 groups, and the controversy API returned 13 rows at a threshold of 4 and zero at its default of 50.
-- Live provider responses, Redis-backed execution, browser workflows, and model retraining remain unverified by this review.
-
-### Monolith and dashboard verification
-
-- The Python suite covers request size and rate limits, CORS, company search, source attribution, peer calculation, and the prediction checkpoint contract. A production-mode smoke check also exercised trusted hosts, HTTPS response headers, and disabled documentation routes.
-- Chrome exercised the dashboard against the local PostgreSQL snapshot, including search outside the initial ranking, company details, controversy filtering, utility peers, the risk demo, unavailable assistant feedback, and mobile layout.
-- The frontend production build and type checks passed. The locked npm dependency audit returned zero known advisories at verification time. Live external providers and model retraining were outside this run.
+Run `python -m scripts.run_notebooks` to execute the notebook workflow and check the exported model against the serving loader. Inspect `reports/risk-evaluation.json` for cohort coverage, holdout metrics and environment versions. Run `npm ci` and `npm run build` from `frontend/` for TypeScript checks and a production build.
 
 ### Deployment boundary
 

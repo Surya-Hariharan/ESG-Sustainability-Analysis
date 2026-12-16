@@ -20,7 +20,7 @@ export default function ControversiesPage() {
       <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); setMinimum(Number(input)); }}>
         <div>
           <label htmlFor="controversy-minimum" className="mb-1 block text-sm font-medium">Minimum controversy score</label>
-          <Input id="controversy-minimum" type="number" min={0} max={100} step="any" required value={input} onChange={(event) => setInput(event.target.value)} />
+          <Input id="controversy-minimum" type="number" min={1} max={5} step="any" required value={input} onChange={(event) => setInput(event.target.value)} />
         </div>
         <Button type="submit">Apply</Button>
       </form>

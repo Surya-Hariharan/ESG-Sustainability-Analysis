@@ -17,7 +17,7 @@ The local API runs at `http://127.0.0.1:8000`. In development, OpenAPI is at `/o
 | `GET /api/analytics/companies/search` | Required literal name or ticker search `q` (1–100 characters), optional `sector`, and `limit` (1–100, default 20). Exact ticker matches appear first. Records with missing scores remain searchable. |
 | `GET /api/analytics/companies/{symbol}` | Case-insensitive ticker lookup. An unknown symbol returns 404. |
 | `GET /api/analytics/sectors/average` | Sector means and counts of the measured companies contributing to each mean. |
-| `GET /api/analytics/companies/high-controversy` | `min_score` defaults to 50 and accepts 0–100. Use `min_score=4` for the historical 1–5 snapshot. |
+| `GET /api/analytics/companies/high-controversy` | `min_score` defaults to 4 for the historical 1–5 snapshot. The filter accepts 0–100. |
 | `GET /api/analytics/utilities/peers` | Optional `year`, with the latest pilot year as default. Returns the cohort, source links, facility records, attributed emissions, and peer median. Unknown years return 404. Missing snapshots return 503. [Pilot methodology](utility-pilot.md) |
 
 Recorded scores and classifications can be null. Database availability errors return 503 with a generic message.
@@ -30,7 +30,7 @@ Recorded scores and classifications can be null. Database availability errors re
 | `POST /api/predict/batch` | Accepts up to 1,000 entries under `items`. Returns `predictions` and `count`. The rate limit is 5 requests per minute. |
 | `GET /api/predict/model/info` | Reports `loaded`, `not_loaded`, or `incompatible`. For a loaded checkpoint, returns its feature contract, classes, and available training metadata. |
 
-A request uses `environment_risk_score`, `social_risk_score`, `governance_risk_score`, and `controversy_score` (all 0–100), plus `full_time_employees` (a non-negative integer up to 2,147,483,647). A valid model returns `risk_level`, `confidence`, and probabilities for the three canonical classes. A missing or incompatible artifact returns HTTP 503. [Checkpoint requirements](model-design.md)
+A request uses `environment_risk_score`, `social_risk_score`, and `governance_risk_score` (0–100), `controversy_score` (1–5), and `full_time_employees` (a non-negative integer up to 2,147,483,647). A valid model returns `risk_level`, `confidence`, and probabilities for the three canonical classes. A missing or incompatible artifact returns HTTP 503. [Checkpoint requirements](model-design.md)
 
 ## Research assistant
 
